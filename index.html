@@ -3091,12 +3091,16 @@
         }
 
         function wordPictureSvg(word) {
-          var start = '<svg viewBox="0 0 120 86" width="104" height="74" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="white" stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">';
+          var start = '<svg viewBox="0 0 120 86" width="116" height="83" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="white" stroke="black" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">';
           var art = '';
           var animals = ['DOG', 'CAT', 'PIG', 'COW', 'HEN', 'DUCK', 'FROG', 'FISH', 'BIRD', 'LION', 'BEAR', 'GOAT', 'SHEEP', 'HORSE', 'MOUSE', 'SNAKE', 'TIGER', 'DEER'];
           if (animals.indexOf(word) >= 0) {
             if (word === 'FISH') {
               art = '<ellipse cx="56" cy="44" rx="34" ry="22"/><path d="M87 44l22-19v38Z"/><circle cx="41" cy="39" r="2" fill="black"/><path d="M58 24q-8 20 0 40M28 44h-8"/><path d="M48 49q8 8 16 0"/>';
+            } else if (word === 'HORSE') {
+              art = '<path d="M28 47q2-20 29-20 20 0 28 12l13-17 13 5-5 17-13 8q-2 16-18 18H43Q28 67 28 47Z"/><path d="M79 38l7-20 5 11 8-14 2 18M43 64l-2 16m17-14 1 14m20-17 4 17m9-24 8 24M29 42Q18 35 19 24q11 7 14 15"/><path d="M96 34l-3 7m11-8 3 1"/><circle cx="96" cy="32" r="1.8" fill="black"/><path d="M101 45q5 2 9 0"/>';
+            } else if (word === 'GOAT') {
+              art = '<path d="M31 49q0-17 18-19l10-7 10 7q21-3 30 14l-3 18q-6 8-20 7H43Q30 66 31 49Z"/><path d="M48 31Q35 20 43 8q12 9 11 21m14 0Q69 15 82 8q6 14-6 24M51 28q-3-12 3-18m12 18q9-10 5-19"/><path d="M87 39l16-4 7 6-7 7-16-1Z"/><circle cx="91" cy="38" r="1.8" fill="black"/><path d="M78 64q-1 12-8 14-6-2-5-10M43 64l-2 16m17-14 1 14m20-17 3 17m9-18 7 18M31 45Q20 38 18 45l11 7"/><path d="M40 36q6-5 12 0m16-1q7-5 13 0"/>';
             } else if (word === 'BIRD' || word === 'HEN' || word === 'DUCK') {
               art = '<ellipse cx="57" cy="50" rx="34" ry="24"/><circle cx="77" cy="33" r="17"/><path d="M92 32l19 8-19 8Z"/><circle cx="80" cy="29" r="2" fill="black"/><path d="M43 45q15-14 25 3M50 73v8m18-8v8"/>';
               if (word === 'HEN') art += '<path d="M72 16q4-11 8 0 5-12 8 0 6-7 7 2"/>';
@@ -3107,7 +3111,7 @@
               art = '<path d="M24 67q12 0 12-14t12-14q12 0 12 14t12 14q12 0 12-14t12-14" fill="none" stroke-width="12"/><circle cx="98" cy="39" r="10"/><circle cx="101" cy="36" r="2" fill="black"/><path d="M107 43l9 3-9 3"/>';
             } else {
               var ears = '<path d="M34 35L27 16q14 0 23 14M86 35l7-19q-14 0-23 14"/>';
-              if (word === 'CAT' || word === 'TIGER' || word === 'HORSE' || word === 'DEER' || word === 'GOAT') ears = '<path d="M35 36L27 10l24 17M85 36l8-26-24 17"/>';
+              if (word === 'CAT' || word === 'TIGER' || word === 'DEER') ears = '<path d="M35 36L27 10l24 17M85 36l8-26-24 17"/>';
               if (word === 'DOG') ears = '<path d="M35 32Q18 20 24 48l13 8M85 32q17-12 11 16L83 56"/>';
               if (word === 'MOUSE' || word === 'BEAR') ears = '<circle cx="35" cy="29" r="15"/><circle cx="85" cy="29" r="15"/>';
               var head = '<path d="M31 47q0-28 29-28t29 28q0 28-29 30T31 47Z"/>';
