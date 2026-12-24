@@ -1060,28 +1060,26 @@
 
         do {
           op = Math.random() < 0.55 ? '+' : '-';
-          if (op === '+') {
-            if (max === 20 && Math.random() < 0.75) {
-              var targetSum20 = randInt(11, 20);
-              a = randInt(1, targetSum20 - 1);
-              b = targetSum20 - a;
-            } else if (max === 10 && Math.random() < 0.75) {
-              var targetSum = randInt(6, 10);
-              a = randInt(1, targetSum - 1);
-              b = targetSum - a;
-            } else {
-              a = randInt(1, max - 1);
-              b = randInt(1, max - a);
-            }
-            answer = a + b;
+          var roll = Math.random();
+          var targetTotal;
+
+          if (max === 20) {
+            if (roll < 0.85) targetTotal = randInt(11, 20);      /* 85% Lv.3 (11-20) */
+            else if (roll < 0.95) targetTotal = randInt(6, 10);  /* 10% Lv.2 (6-10) */
+            else targetTotal = randInt(2, 5);                    /* 5%  Lv.1 (2-5) */
+          } else if (max === 10) {
+            if (roll < 0.85) targetTotal = randInt(6, 10);       /* 85% Lv.2 (6-10) */
+            else targetTotal = randInt(2, 5);                    /* 15% Lv.1 (2-5) */
           } else {
-            if (max === 20 && Math.random() < 0.75) {
-              a = randInt(11, 20);
-            } else if (max === 10 && Math.random() < 0.75) {
-              a = randInt(6, 10);
-            } else {
-              a = randInt(2, max);
-            }
+            targetTotal = randInt(2, 5);                         /* 100% Lv.1 (2-5) */
+          }
+
+          if (op === '+') {
+            a = randInt(1, targetTotal - 1);
+            b = targetTotal - a;
+            answer = targetTotal;
+          } else {
+            a = targetTotal;
             b = randInt(1, a - 1);
             answer = a - b;
           }
