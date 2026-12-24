@@ -644,6 +644,40 @@
       padding-top: 4px;
     }
 
+    .word-level-select {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto 10px auto;
+    }
+
+    .word-level-btn {
+      flex: 1 1 0;
+      max-width: 180px;
+      min-height: 58px;
+      padding: 5px 8px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 17px;
+      line-height: 1.15;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .word-level-btn span {
+      display: block;
+      margin-top: 3px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .word-level-btn.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
     .word-card {
       width: 100%;
       min-height: 148px;
@@ -1026,6 +1060,11 @@
           </div>
         </div>
         <div id="word-builder-panel" class="word-builder-panel hidden">
+          <div id="word-level-select" class="word-level-select" aria-label="Word Builder level">
+            <button class="word-level-btn active" data-level="1" type="button">Level 1<span>3 letters</span></button>
+            <button class="word-level-btn" data-level="2" type="button">Level 2<span>4 letters</span></button>
+            <button class="word-level-btn" data-level="3" type="button">Level 3<span>5 letters</span></button>
+          </div>
           <section class="word-card">
             <div id="word-picture" class="word-picture" aria-hidden="true"></div>
             <p id="word-clue" class="word-clue"></p>
@@ -3124,6 +3163,7 @@
         var racerHud = document.getElementById('game-racer-hud');
         var mapWrap = document.getElementById('game-map-wrap');
         var panel = document.getElementById('word-builder-panel');
+        var levelSelect = document.getElementById('word-level-select');
         var picture = document.getElementById('word-picture');
         var clue = document.getElementById('word-clue');
         var progress = document.getElementById('word-progress');
@@ -3135,6 +3175,7 @@
         var randomBtn = document.getElementById('word-random-btn');
         var deck = [];
         var deckIndex = 0;
+        var currentLevel = 1;
         var current = null;
         var tiles = [];
         var selected = [];
@@ -3159,6 +3200,18 @@
           while (tiles.map(function (tile) { return tile.letter; }).join('') === current.word && tries < 8) {
             shuffle(tiles);
             tries++;
+          }
+        }
+
+        function wordsForLevel(level) {
+          var letterCount = level + 2;
+          return words.filter(function (item) { return item.word.length === letterCount; });
+        }
+
+        function updateLevelButtons() {
+          var buttons = levelSelect.querySelectorAll('.word-level-btn');
+          for (var i = 0; i < buttons.length; i++) {
+            buttons[i].classList.toggle('active', parseInt(buttons[i].getAttribute('data-level'), 10) === currentLevel);
           }
         }
 
@@ -3441,7 +3494,7 @@
         function draw() {
           picture.innerHTML = wordPictureSvg(current.word);
           clue.textContent = current.clue;
-          progress.textContent = 'CARD ' + deckIndex + ' / ' + words.length + ' · ' + current.word.length + ' LETTERS';
+          progress.textContent = 'LEVEL ' + currentLevel + ' · CARD ' + deckIndex + ' / ' + deck.length + ' · ' + current.word.length + ' LETTERS';
           var built = selected.map(function (tile) { return tile.letter; }).join(' ');
           var blanks = [];
           for (var i = selected.length; i < current.word.length; i++) blanks.push('_');
@@ -3478,7 +3531,7 @@
 
         function nextCard() {
           if (deckIndex >= deck.length) {
-            deck = shuffle(words.slice());
+            deck = shuffle(wordsForLevel(currentLevel));
             deckIndex = 0;
           }
           current = deck[deckIndex++];
@@ -3486,12 +3539,22 @@
         }
 
         function randomCard() {
+          var levelWords = wordsForLevel(currentLevel);
           var next = current;
-          if (words.length > 1) {
-            while (next === current) next = words[Math.floor(Math.random() * words.length)];
+          if (levelWords.length > 1) {
+            while (next === current) next = levelWords[Math.floor(Math.random() * levelWords.length)];
           }
           current = next;
           resetAttempt();
+        }
+
+        function setLevel(level) {
+          if (level < 1 || level > 3 || level === currentLevel) return;
+          currentLevel = level;
+          deck = shuffle(wordsForLevel(currentLevel));
+          deckIndex = 0;
+          updateLevelButtons();
+          nextCard();
         }
 
         function setMode(mode) {
@@ -3508,8 +3571,14 @@
         }
 
         function init() {
-          deck = shuffle(words.slice());
+          deck = shuffle(wordsForLevel(currentLevel));
           nextCard();
+          levelSelect.addEventListener('click', function (event) {
+            var button = event.target;
+            if (button && button.tagName !== 'BUTTON') button = button.parentNode;
+            var level = button && parseInt(button.getAttribute('data-level'), 10);
+            if (level) setLevel(level);
+          });
           letters.addEventListener('click', function (event) {
             var btn = event.target;
             if (btn && btn.tagName !== 'BUTTON') btn = btn.parentNode;
