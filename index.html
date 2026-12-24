@@ -116,6 +116,7 @@
        ========================================================= */
     .main-stage {
       flex: 1;
+      min-height: calc(100vh - 88px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -477,9 +478,34 @@
       color: #ffffff;
     }
 
+    .trace-topics {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .trace-topic-btn {
+      min-height: 46px;
+      padding: 6px 12px;
+      margin: 3px;
+      border: 2px solid #000000;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .trace-topic-btn.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
     .trace-canvas-wrap {
       width: 100%;
-      max-width: 340px;
+      max-width: 560px;
       margin: 0 auto 14px auto;
       border: 4px solid #000000;
       border-radius: 16px;
@@ -490,7 +516,7 @@
     #trace-canvas {
       display: block;
       width: 100%;
-      height: 280px;
+      height: 300px;
       touch-action: none;
       background: #ffffff;
     }
@@ -517,8 +543,8 @@
        Footer & Parent Settings (Double-tap or Long-press)
        ========================================================= */
     .footer-bar {
-      margin-top: 20px;
-      padding-top: 12px;
+      margin-top: 44px;
+      padding-top: 14px;
       border-top: 2px solid #cccccc;
       display: flex;
       align-items: center;
@@ -708,15 +734,23 @@
           <button class="trace-cat-btn" data-tcat="lower" type="button">a–z</button>
           <button class="trace-cat-btn" data-tcat="words" type="button">Words 单词</button>
         </div>
+        <div id="trace-topics" class="trace-topics hidden">
+          <button class="trace-topic-btn active" data-topic="animals" type="button">Animals 动物</button>
+          <button class="trace-topic-btn" data-topic="weather" type="button">Weather 天气</button>
+          <button class="trace-topic-btn" data-topic="days" type="button">Week 星期</button>
+          <button class="trace-topic-btn" data-topic="months" type="button">Months 月份</button>
+          <button class="trace-topic-btn" data-topic="colors" type="button">Colors 颜色</button>
+        </div>
         <div class="trace-nav">
           <button id="trace-prev-btn" class="trace-step-btn" type="button" aria-label="Previous">‹</button>
           <div id="trace-current-pill" class="trace-current-pill">1</div>
           <button id="trace-next-btn" class="trace-step-btn" type="button" aria-label="Next">›</button>
           <button id="trace-pick-btn" class="trace-pick-btn" type="button">选字 Pick</button>
+          <button id="trace-rand-btn" class="trace-pick-btn hidden" type="button">换一个 · Next</button>
         </div>
         <div id="trace-grid" class="trace-grid hidden"></div>
         <div id="trace-canvas-wrap" class="trace-canvas-wrap">
-          <canvas id="trace-canvas" width="340" height="280"></canvas>
+          <canvas id="trace-canvas" width="560" height="300"></canvas>
         </div>
         <button id="trace-clear-btn" class="trace-clear-btn" type="button">清屏重写 · Clear</button>
       </section>
@@ -789,6 +823,7 @@
       /* =========================================================
          1. Safe Automatic Storage Module (localStorage + Cookie)
          ========================================================= */
+      /* IMPORTANT: Never rename STORAGE_KEY across updates so kids' stars & beans persist! */
       var STORAGE_KEY = 'shiny_apple_kindle_v1';
       var BEAN_COST = 100;
 
@@ -1151,10 +1186,12 @@
         nextBtn: document.getElementById('next-btn'),
         tracingBadge: document.getElementById('tracing-badge'),
         traceCats: document.getElementById('trace-cats'),
+        traceTopics: document.getElementById('trace-topics'),
         tracePrevBtn: document.getElementById('trace-prev-btn'),
         traceNextBtn: document.getElementById('trace-next-btn'),
         traceCurrentPill: document.getElementById('trace-current-pill'),
         tracePickBtn: document.getElementById('trace-pick-btn'),
+        traceRandBtn: document.getElementById('trace-rand-btn'),
         traceGrid: document.getElementById('trace-grid'),
         traceCanvasWrap: document.getElementById('trace-canvas-wrap'),
         traceCanvas: document.getElementById('trace-canvas'),
@@ -1445,45 +1482,71 @@
       });
 
       /* =========================================================
-         7. Phase 2: Tracing Module (1-10, A-Z, a-z, Simple Words)
+         7. Phase 2: Tracing Module (1-10, A-Z, a-z, Topic Words)
          ========================================================= */
       var TracingModule = (function () {
         var sets = {
           nums: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
           upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
-          lower: 'abcdefghijklmnopqrstuvwxyz'.split(''),
-          words: ['cat', 'dog', 'sun', 'mom', 'dad', 'apple', 'star', 'red', 'big', 'hat', 'cup', 'bus', 'car', 'bee', 'moon', 'book']
+          lower: 'abcdefghijklmnopqrstuvwxyz'.split('')
+        };
+        var wordTopics = {
+          animals: ['cat', 'dog', 'pig', 'cow', 'duck', 'frog', 'bear', 'lion', 'tiger', 'fish', 'bird', 'bee', 'sheep', 'horse', 'bunny', 'fox', 'deer', 'owl'],
+          weather: ['sun', 'rain', 'snow', 'wind', 'cloud', 'storm', 'hot', 'cold', 'warm', 'cool', 'fog', 'sky', 'star', 'moon', 'sunny', 'windy', 'rainy'],
+          days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          colors: ['red', 'blue', 'green', 'yellow', 'pink', 'black', 'white', 'orange', 'purple', 'brown']
         };
         var currentCat = 'nums';
+        var currentTopic = 'animals';
         var currentIdx = 0;
+        var currentWord = 'cat';
         var gridOpen = false;
         var drawing = false;
         var ctx = el.traceCanvas.getContext('2d');
 
+        function pickRandomWord() {
+          var list = wordTopics[currentTopic];
+          if (list.length <= 1) {
+            currentWord = list[0];
+            return;
+          }
+          var next = currentWord;
+          var tries = 0;
+          while (next === currentWord && tries < 8) {
+            next = list[Math.floor(Math.random() * list.length)];
+            tries++;
+          }
+          currentWord = next;
+        }
+
         function getCurrentChar() {
+          if (currentCat === 'words') return currentWord;
           return sets[currentCat][currentIdx];
         }
 
         function getGuideFont(text) {
-          if (text.length <= 1) return 'bold 205px sans-serif';
-          if (text.length === 2) return 'bold 165px sans-serif';
-          if (text.length === 3) return 'bold 118px sans-serif';
-          if (text.length === 4) return 'bold 94px sans-serif';
-          return 'bold 78px sans-serif';
+          if (text.length <= 1) return 'bold 220px sans-serif';
+          if (text.length === 2) return 'bold 190px sans-serif';
+          if (text.length <= 4) return 'bold 148px sans-serif';
+          if (text.length <= 6) return 'bold 115px sans-serif';
+          return 'bold 88px sans-serif';
         }
 
         function drawGuide() {
           var ch = getCurrentChar();
-          ctx.clearRect(0, 0, el.traceCanvas.width, el.traceCanvas.height);
+          var w = el.traceCanvas.width;
+          var h = el.traceCanvas.height;
+          ctx.clearRect(0, 0, w, h);
           ctx.save();
           ctx.strokeStyle = '#d4d4d4';
           ctx.lineWidth = 2;
           ctx.setLineDash([8, 8]);
           ctx.beginPath();
-          ctx.moveTo(0, 140);
-          ctx.lineTo(340, 140);
-          ctx.moveTo(170, 0);
-          ctx.lineTo(170, 280);
+          ctx.moveTo(0, h / 2);
+          ctx.lineTo(w, h / 2);
+          ctx.moveTo(w / 2, 0);
+          ctx.lineTo(w / 2, h);
           ctx.stroke();
 
           ctx.setLineDash([]);
@@ -1491,20 +1554,46 @@
           ctx.font = getGuideFont(ch);
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(ch, 170, 148);
+          ctx.fillText(ch, w / 2, h / 2 + 8);
           ctx.restore();
         }
 
         function renderControls() {
-          var list = sets[currentCat];
-          el.traceCurrentPill.textContent = getCurrentChar() + ' (' + (currentIdx + 1) + '/' + list.length + ')';
-
           var catBtns = el.traceCats.querySelectorAll('.trace-cat-btn');
           for (var i = 0; i < catBtns.length; i++) {
             var cat = catBtns[i].getAttribute('data-tcat');
             if (cat === currentCat) catBtns[i].classList.add('active');
             else catBtns[i].classList.remove('active');
           }
+
+          if (currentCat === 'words') {
+            el.traceTopics.classList.remove('hidden');
+            el.tracePrevBtn.classList.add('hidden');
+            el.traceNextBtn.classList.add('hidden');
+            el.tracePickBtn.classList.add('hidden');
+            el.traceRandBtn.classList.remove('hidden');
+            el.traceGrid.classList.add('hidden');
+            el.traceCanvasWrap.classList.remove('hidden');
+            el.traceClearBtn.classList.remove('hidden');
+            el.traceCurrentPill.textContent = currentWord;
+
+            var topicBtns = el.traceTopics.querySelectorAll('.trace-topic-btn');
+            for (var k = 0; k < topicBtns.length; k++) {
+              var tp = topicBtns[k].getAttribute('data-topic');
+              if (tp === currentTopic) topicBtns[k].classList.add('active');
+              else topicBtns[k].classList.remove('active');
+            }
+            return;
+          }
+
+          el.traceTopics.classList.add('hidden');
+          el.tracePrevBtn.classList.remove('hidden');
+          el.traceNextBtn.classList.remove('hidden');
+          el.tracePickBtn.classList.remove('hidden');
+          el.traceRandBtn.classList.add('hidden');
+
+          var list = sets[currentCat];
+          el.traceCurrentPill.textContent = getCurrentChar() + ' (' + (currentIdx + 1) + '/' + list.length + ')';
 
           if (gridOpen) {
             el.tracePickBtn.classList.add('active');
@@ -1567,10 +1656,26 @@
 
           el.traceCats.addEventListener('click', function (e) {
             var cat = e.target && e.target.getAttribute('data-tcat');
-            if (!cat || !sets[cat]) return;
+            if (!cat) return;
             currentCat = cat;
             currentIdx = 0;
             gridOpen = false;
+            if (currentCat === 'words') pickRandomWord();
+            renderControls();
+            drawGuide();
+          });
+
+          el.traceTopics.addEventListener('click', function (e) {
+            var tp = e.target && e.target.getAttribute('data-topic');
+            if (!tp || !wordTopics[tp]) return;
+            currentTopic = tp;
+            pickRandomWord();
+            renderControls();
+            drawGuide();
+          });
+
+          el.traceRandBtn.addEventListener('click', function () {
+            pickRandomWord();
             renderControls();
             drawGuide();
           });
