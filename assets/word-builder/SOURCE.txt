@@ -1,26 +1,10 @@
-Word Builder image sources
+Word Builder picture assets
 
-There is one word-named local PNG for each of the 100 Word Builder entries. The original 30 FreePixel illustrations were kept for the same words; they were not replaced. Other words use matching Twemoji art unless a clearer specific asset is listed below.
+The 100 card pictures are local PNG files selected from web image searches using
+the card word plus “cartoon illustration white background png”. When the first
+result was unclear, a more specific search was used (for example, “father with
+child” for DAD and “grizzly bear cartoon” for BEAR).
 
-Twemoji
-Source: https://github.com/twitter/twemoji/tree/master/assets/72x72
-Graphics authors: Twitter, Inc. and other Twemoji contributors.
-License: Creative Commons Attribution 4.0 International (CC BY 4.0)
-License text: https://github.com/twitter/twemoji/blob/master/LICENSE-GRAPHICS
-Changes: converted to grayscale and resized to 48×48 pixels with nearest-neighbor sampling for Kindle e-ink display.
-
-Mother hen
-Source: FreePixel Everyday Icons, chicken-flat.png
-https://freepixel.art/browse/everyday-icons/
-License: free for personal and commercial use; no attribution required.
-Changes: converted to grayscale, transparency preserved.
-
-Playing card
-Source: Syed Sarib, “Playing card pixel art icon”
-https://syedsarib.com/libraries/pixel-icons/playing-card
-License: CC BY 4.0; credit: Syed Sarib.
-Changes: rasterized from the published 25×25 pixel SVG, converted to grayscale.
-
-Other preserved FreePixel illustrations
-Source: https://freepixel.art/browse/everyday-icons/
-License: free for personal and commercial use; no attribution required.
+All pictures were converted to grayscale, cleaned to a white background, and
+normalized to 192 × 192 pixels for the Kindle display. The browser loads only
+the local PNG files.

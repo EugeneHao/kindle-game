@@ -700,7 +700,7 @@
       height: 100px;
       margin: 0 auto;
       object-fit: contain;
-      image-rendering: pixelated;
+      image-rendering: auto;
     }
 
     .word-clue {
@@ -3249,21 +3249,12 @@
           }
         }
 
-        function wordPictureSvg(word) {
-          var imageNames = {
-            DOG: 'dog.png', CAT: 'cat.png', PIG: 'pig.png', COW: 'cow.png', HEN: 'hen.png', DUCK: 'duck.png',
-            FROG: 'frog.png', LION: 'lion.png', BEAR: 'bear.png', GOAT: 'goat.png', SHEEP: 'sheep.png',
-            HORSE: 'horse.png', MOUSE: 'mouse.png', SNAKE: 'snake.png', TIGER: 'tiger.png', DEER: 'deer.png',
-            APPLE: 'apple.png', BREAD: 'breadloaf.png', CAKE: 'birthdaycake.png', PEACH: 'peach.png',
-            LEMON: 'lemon.png', CUP: 'coffeecup.png', KEY: 'key.png', SUN: 'sun.png', STAR: 'star.png',
-            CLOUD: 'cloud.png', TREE: 'tree.png', ROCK: 'rock.png', RIVER: 'river.png', LAKE: 'lake.png',
-            HEART: 'heart.png'
-          };
-          return '<img src="assets/word-builder/' + (imageNames[word] || word.toLowerCase() + '.png') + '" alt="">';
+        function wordPictureHtml(word) {
+          return '<img src="assets/word-builder/' + word.toLowerCase() + '.png" alt="">';
         }
 
         function draw() {
-          picture.innerHTML = wordPictureSvg(current.word);
+          picture.innerHTML = wordPictureHtml(current.word);
           clue.textContent = current.clue;
           progress.textContent = 'LEVEL ' + currentLevel + ' · CARD ' + deckIndex + ' / ' + deck.length + ' · ' + current.word.length + ' LETTERS';
           var built = selected.map(function (tile) { return tile.letter; }).join(' ');
