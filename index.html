@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shiny Apple · 4岁启蒙小站</title>
+  <style>
+    /* =========================================================
+       E-Ink Safe Reset & Base Styles (No blur, no opacity fades)
+       ========================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #000000;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.35;
+      touch-action: manipulation;
+    }
+
+    /* Extra top padding keeps controls away from Kindle browser address bar */
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px 28px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* =========================================================
+       Top Navigation & Utility Bar
+       ========================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #000000;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+    }
+
+    .tab-btn {
+      min-height: 54px;
+      padding: 8px 16px;
+      margin-right: 8px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+    }
+
+    .star-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 54px;
+      padding: 6px 14px;
+      margin-right: 8px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #f2f2f2;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .refresh-btn {
+      min-height: 54px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .refresh-btn:active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       Main Content Area
+       ========================================================= */
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Equation Card */
+    .equation-card {
+      width: 100%;
+      border: 4px solid #000000;
+      border-radius: 20px;
+      background: #ffffff;
+      padding: 16px 14px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .equation-text {
+      font-size: 54px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .equation-sub {
+      margin-top: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #222222;
+      min-height: 26px;
+    }
+
+    /* =========================================================
+       Apple Tray (Discrete 1-step transform, zero opacity fade)
+       ========================================================= */
+    .apple-stage {
+      width: 100%;
+      border: 3px solid #000000;
+      border-radius: 20px;
+      background: #fafafa;
+      padding: 16px 12px;
+      margin-bottom: 16px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .apple-stage.pop-step {
+      transform: translateY(-5px);
+    }
+
+    .apple-groups {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .apple-group-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      border: 2px dashed #555555;
+      border-radius: 14px;
+      background: #ffffff;
+      margin: 4px;
+    }
+
+    .apple-group-box.single-group {
+      border-style: solid;
+      border-color: #cccccc;
+    }
+
+    .op-symbol {
+      font-size: 40px;
+      font-weight: 900;
+      margin: 0 8px;
+    }
+
+    .apple-btn {
+      width: 72px;
+      height: 72px;
+      padding: 4px;
+      margin: 4px;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .apple-btn:active {
+      border-color: #000000;
+      background: #e8e8e8;
+    }
+
+    .apple-btn.pop-apple {
+      transform: translateY(-4px) scale(1.06);
+    }
+
+    .apple-svg {
+      width: 62px;
+      height: 62px;
+      display: block;
+    }
+
+    .hint-pill {
+      margin-top: 10px;
+      padding: 4px 14px;
+      border: 2px solid #000000;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    /* =========================================================
+       Feedback Banner & Answer Choices (>= 64px hit targets)
+       ========================================================= */
+    .feedback-banner {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border: 3px solid #000000;
+      border-radius: 14px;
+      background: #ffffff;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feedback-banner.correct {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .choices-grid {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .choice-btn {
+      min-width: 96px;
+      min-height: 76px;
+      flex: 1 1 28%;
+      max-width: 160px;
+      margin: 6px;
+      border: 4px solid #000000;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 36px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .choice-btn:active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .choice-btn.wrong-used {
+      background: #e6e6e6;
+      color: #777777;
+      border-color: #888888;
+      text-decoration: line-through;
+    }
+
+    .next-btn {
+      width: 100%;
+      min-height: 76px;
+      margin-top: 6px;
+      border: 4px solid #000000;
+      border-radius: 18px;
+      background: #000000;
+      color: #ffffff;
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .next-btn:active {
+      background: #333333;
+    }
+
+    /* =========================================================
+       Phase 2: Tracing Skeleton
+       ========================================================= */
+    .tracing-card {
+      width: 100%;
+      border: 4px solid #000000;
+      border-radius: 20px;
+      padding: 16px;
+      background: #ffffff;
+      text-align: center;
+    }
+
+    .coming-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 2px solid #000000;
+      border-radius: 999px;
+      background: #f2f2f2;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .trace-chars {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .trace-char-btn {
+      min-width: 64px;
+      min-height: 64px;
+      margin: 4px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .trace-char-btn.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .trace-canvas-wrap {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto 14px auto;
+      border: 4px solid #000000;
+      border-radius: 16px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    #trace-canvas {
+      display: block;
+      width: 100%;
+      height: 280px;
+      touch-action: none;
+      background: #ffffff;
+    }
+
+    .trace-clear-btn {
+      min-width: 200px;
+      min-height: 64px;
+      padding: 10px 24px;
+      border: 3px solid #000000;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .trace-clear-btn:active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       Footer & Parent Settings (Double-tap or Long-press)
+       ========================================================= */
+    .footer-bar {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 2px solid #cccccc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .parent-trigger {
+      min-height: 52px;
+      padding: 8px 14px;
+      border: 2px solid #000000;
+      border-radius: 10px;
+      background: #f5f5f5;
+      color: #000000;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .parent-hint {
+      font-size: 14px;
+      font-weight: 700;
+      color: #333333;
+      margin-left: 8px;
+    }
+
+    /* Parent Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #ffffff;
+      z-index: 900;
+      padding: 24px 16px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      max-width: 560px;
+      margin: 0 auto;
+      border: 4px solid #000000;
+      border-radius: 20px;
+      padding: 20px;
+      background: #ffffff;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #000000;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .close-btn {
+      min-width: 64px;
+      min-height: 52px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #000000;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .setting-row {
+      margin-bottom: 18px;
+    }
+
+    .setting-label {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      min-height: 56px;
+      min-width: 88px;
+      padding: 8px 14px;
+      margin: 4px 8px 4px 0;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .danger-btn {
+      min-height: 56px;
+      padding: 8px 18px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #f2f2f2;
+      color: #000000;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Fullscreen E-Ink Ghosting Flash Overlay */
+    .eink-flash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9999;
+      display: none;
+    }
+
+    .eink-flash.black {
+      display: block;
+      background: #000000;
+    }
+
+    .eink-flash.white {
+      display: block;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div id="eink-flash" class="eink-flash"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="mode-tabs">
+        <button id="tab-math" class="tab-btn active" type="button">Math 算术</button>
+        <button id="tab-tracing" class="tab-btn" type="button">Tracing 写字</button>
+      </div>
+      <div class="top-actions">
+        <div id="star-counter" class="star-badge" aria-label="Stars">★ 0</div>
+        <button id="refresh-btn" class="refresh-btn" type="button">清屏</button>
+      </div>
+    </header>
+
+    <!-- Phase 1: Math Stage -->
+    <main id="math-view" class="main-stage">
+      <section class="equation-card">
+        <p id="equation-text" class="equation-text">1 + 2 = ?</p>
+        <div id="equation-sub" class="equation-sub">Tap apples to shine them!</div>
+      </section>
+
+      <section id="apple-stage" class="apple-stage">
+        <div id="apple-groups" class="apple-groups"></div>
+        <div id="hint-pill" class="hint-pill"></div>
+      </section>
+
+      <div id="feedback-banner" class="feedback-banner">Pick the answer below!</div>
+
+      <section id="choices-grid" class="choices-grid"></section>
+      <button id="next-btn" class="next-btn hidden" type="button">Next · 下一题 →</button>
+    </main>
+
+    <!-- Phase 2: Tracing Skeleton -->
+    <main id="tracing-view" class="main-stage hidden">
+      <section class="tracing-card">
+        <div id="tracing-badge" class="coming-badge">Phase 2 Preview · 写字模块预留骨架</div>
+        <div id="trace-chars" class="trace-chars"></div>
+        <div class="trace-canvas-wrap">
+          <canvas id="trace-canvas" width="340" height="280"></canvas>
+        </div>
+        <button id="trace-clear-btn" class="trace-clear-btn" type="button">清屏重写 · Clear</button>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <div>
+        <button id="parent-trigger" class="parent-trigger" type="button">⚙ Parents · 家长设置</button>
+        <span id="parent-hint" class="parent-hint"></span>
+      </div>
+      <div id="range-indicator" style="font-size:14px; font-weight:700;">1–5</div>
+    </footer>
+  </div>
+
+  <!-- Parent Settings Modal -->
+  <div id="parent-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Parents · 家长设置</h2>
+        <button id="close-modal-btn" class="close-btn" type="button">Done</button>
+      </div>
+
+      <div class="setting-row">
+        <span id="lbl-max" class="setting-label">Number Range · 数字范围</span>
+        <div class="seg-group">
+          <button class="seg-btn" data-setting="maxNum" data-val="5" type="button">1 – 5</button>
+          <button class="seg-btn" data-setting="maxNum" data-val="10" type="button">1 – 10</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span id="lbl-hint" class="setting-label">Visual Count Hint · 数数提示</span>
+        <div class="seg-group">
+          <button class="seg-btn" data-setting="showHint" data-val="true" type="button">On · 开启</button>
+          <button class="seg-btn" data-setting="showHint" data-val="false" type="button">Off · 关闭</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span id="lbl-lang" class="setting-label">Language · 语言</span>
+        <div class="seg-group">
+          <button class="seg-btn" data-setting="lang" data-val="en" type="button">EN</button>
+          <button class="seg-btn" data-setting="lang" data-val="zh" type="button">中文</button>
+          <button class="seg-btn" data-setting="lang" data-val="bi" type="button">双语 Bilingual</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span id="lbl-reset" class="setting-label">Progress · 进度管理</span>
+        <button id="reset-progress-btn" class="danger-btn" type="button">Reset ★ · 重置星星</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. Safe Storage Module
+         ========================================================= */
+      var STORAGE_KEY = 'shiny_apple_kindle_v1';
+      var Storage = {
+        load: function () {
+          var defaults = {
+            mode: 'math',
+            maxNum: 5,
+            showHint: true,
+            lang: 'bi',
+            stars: 0
+          };
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return defaults;
+            var parsed = JSON.parse(raw);
+            return {
+              mode: parsed.mode === 'tracing' ? 'tracing' : 'math',
+              maxNum: parsed.maxNum === 10 ? 10 : 5,
+              showHint: typeof parsed.showHint === 'boolean' ? parsed.showHint : true,
+              lang: (parsed.lang === 'en' || parsed.lang === 'zh' || parsed.lang === 'bi') ? parsed.lang : 'bi',
+              stars: typeof parsed.stars === 'number' && parsed.stars >= 0 ? Math.floor(parsed.stars) : 0
+            };
+          } catch (e) {
+            return defaults;
+          }
+        },
+        save: function (state) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              mode: state.mode,
+              maxNum: state.maxNum,
+              showHint: state.showHint,
+              lang: state.lang,
+              stars: state.stars
+            }));
+          } catch (e) {
+            /* Ignore storage quota/privacy mode errors */
+          }
+        }
+      };
+
+      /* =========================================================
+         2. Internationalization (EN / ZH / Bilingual)
+         ========================================================= */
+      var I18N = {
+        tabMath: { en: 'Math', zh: '算术', bi: 'Math 算术' },
+        tabTracing: { en: 'Tracing', zh: '写字', bi: 'Tracing 写字' },
+        refresh: { en: 'Refresh', zh: '清屏', bi: '清屏 Refresh' },
+        addPrompt: {
+          en: 'Tap apples to shine them!',
+          zh: '点一点苹果，把它们擦亮吧！',
+          bi: 'Tap apples to shine · 点一点擦亮苹果'
+        },
+        subPrompt: {
+          en: 'Tap apples to eat them, see what is left!',
+          zh: '点一点吃掉苹果，看看还剩几颗！',
+          bi: 'Tap apples to eat · 点一点拿走苹果'
+        },
+        pickAnswer: {
+          en: 'Pick the right number!',
+          zh: '选出正确的数字吧！',
+          bi: 'Pick the answer · 选出答案'
+        },
+        tryAgain: {
+          en: 'Almost! Count the apples again.',
+          zh: '差一点点！再数一数苹果哦。',
+          bi: 'Almost! Count again · 再数一数哦'
+        },
+        correctMsgs: [
+          { en: 'Shiny! Awesome job! +1 ★', zh: '闪亮亮！太棒啦！+1 ★', bi: 'Shiny! 太棒啦！+1 ★' },
+          { en: 'You got it! Super! +1 ★', zh: '答对啦！真聪明！+1 ★', bi: 'You got it! 真聪明！+1 ★' },
+          { en: 'Yay! Happy apples! +1 ★', zh: '耶！苹果笑哈哈！+1 ★', bi: 'Yay! 苹果笑哈哈！+1 ★' }
+        ],
+        nextBtn: { en: 'Next Question →', zh: '下一题 →', bi: 'Next · 下一题 →' },
+        hintAdd: {
+          en: function (lit, total) { return 'Shined: ' + lit + ' / ' + total; },
+          zh: function (lit, total) { return '已擦亮: ' + lit + ' / ' + total + ' 颗'; },
+          bi: function (lit, total) { return 'Shined 已擦亮: ' + lit + ' / ' + total; }
+        },
+        hintSub: {
+          en: function (left, eaten) { return 'Left: ' + left + ' (Ate ' + eaten + ')'; },
+          zh: function (left, eaten) { return '还剩: ' + left + ' 颗 (拿走 ' + eaten + ' 颗)'; },
+          bi: function (left, eaten) { return 'Left 还剩: ' + left + ' (Ate ' + eaten + ')'; }
+        },
+        parentBtn: { en: '⚙ Parents', zh: '⚙ 家长设置', bi: '⚙ Parents · 家长' },
+        parentHoldHint: {
+          en: 'Tap again or hold to open',
+          zh: '再点一次或长按打开',
+          bi: 'Tap again or hold · 再点一次或长按'
+        },
+        tracingBadge: {
+          en: 'Phase 2 Coming Soon · Basic Tracing',
+          zh: '二期写字模块 · 基础描红预览',
+          bi: 'Phase 2 Preview · 写字描红骨架'
+        },
+        traceClear: { en: 'Clear', zh: '清屏重写', bi: '清屏重写 · Clear' },
+        resetBtn: { en: 'Reset Stars ★', zh: '重置星星 ★', bi: 'Reset ★ · 重置星星' },
+        resetConfirm: { en: 'Tap again to confirm!', zh: '再点一次确认清零！', bi: 'Confirm? · 再点确认！' },
+        doneBtn: { en: 'Done', zh: '完成', bi: 'Done 完成' }
+      };
+
+      function t(key) {
+        var entry = I18N[key];
+        if (!entry) return '';
+        return entry[app.lang] || entry.bi;
+      }
+
+      /* =========================================================
+         3. Cute E-Ink Shiny Apple SVG Generator (Thick B&W Strokes)
+         ========================================================= */
+      function getAppleSVG(mood, frameVariant) {
+        var bodyFill = '#ffffff';
+        var strokeDash = '';
+        var leafFill = '#000000';
+        var shineMarkup = '';
+        var faceMarkup = '';
+        var sparkleMarkup = '';
+
+        if (mood === 'matte') {
+          bodyFill = '#e6e6e6';
+          leafFill = '#ffffff';
+          /* Calm waiting face */
+          faceMarkup =
+            '<path d="M35 55 Q39 58 43 55" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<path d="M57 55 Q61 58 65 55" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<path d="M46 66 Q50 68 54 66" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>';
+        } else if (mood === 'shiny') {
+          bodyFill = '#ffffff';
+          leafFill = '#000000';
+          shineMarkup =
+            '<path d="M26 42 Q26 32 34 30" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>' +
+            '<circle cx="25" cy="50" r="2.2" fill="#000"/>';
+          /* Bright cute eyes with catchlight + happy smile */
+          faceMarkup =
+            '<circle cx="39" cy="55" r="4.5" fill="#000"/>' +
+            '<circle cx="37.5" cy="53.5" r="1.5" fill="#fff"/>' +
+            '<circle cx="61" cy="55" r="4.5" fill="#000"/>' +
+            '<circle cx="59.5" cy="53.5" r="1.5" fill="#fff"/>' +
+            '<path d="M44 65 Q50 72 56 65" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>';
+        } else if (mood === 'celebrate') {
+          bodyFill = '#ffffff';
+          leafFill = '#000000';
+          shineMarkup =
+            '<path d="M26 42 Q26 32 34 30" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>';
+          /* Laughing ^ ^ eyes + big D grin */
+          faceMarkup =
+            '<path d="M34 55 Q39 48 44 55" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>' +
+            '<path d="M56 55 Q61 48 66 55" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>' +
+            '<path d="M42 63 Q50 76 58 63 Z" fill="#000"/>';
+          /* Discrete 2-frame sparkle positions */
+          if (frameVariant === 2) {
+            sparkleMarkup =
+              '<path d="M12 20 L14 26 L20 28 L14 30 L12 36 L10 30 L4 28 L10 26 Z" fill="#000"/>' +
+              '<path d="M86 64 L88 69 L93 71 L88 73 L86 78 L84 73 L79 71 L84 69 Z" fill="#000"/>';
+          } else {
+            sparkleMarkup =
+              '<path d="M84 18 L86 24 L92 26 L86 28 L84 34 L82 28 L76 26 L82 24 Z" fill="#000"/>' +
+              '<path d="M14 66 L16 71 L21 73 L16 75 L14 80 L12 75 L7 73 L12 71 Z" fill="#000"/>';
+          }
+        } else if (mood === 'eaten') {
+          bodyFill = '#f4f4f4';
+          leafFill = '#ffffff';
+          strokeDash = ' stroke-dasharray="6,5"';
+          /* Cute > < tongue-out face */
+          faceMarkup =
+            '<path d="M34 51 L43 55 L34 59" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M66 51 L57 55 L66 59" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M43 66 Q50 69 57 66" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M48 68 Q50 76 54 68" fill="#ffffff" stroke="#000" stroke-width="2.5"/>';
+        } else if (mood === 'oops') {
+          bodyFill = '#ffffff';
+          leafFill = '#000000';
+          faceMarkup =
+            '<circle cx="39" cy="54" r="5" fill="#fff" stroke="#000" stroke-width="3"/>' +
+            '<circle cx="39" cy="54" r="1.8" fill="#000"/>' +
+            '<circle cx="61" cy="54" r="5" fill="#fff" stroke="#000" stroke-width="3"/>' +
+            '<circle cx="61" cy="54" r="1.8" fill="#000"/>' +
+            '<path d="M44 68 Q47 64 50 68 Q53 72 56 68" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>';
+        }
+
+        return (
+          '<svg class="apple-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+            /* Stem */
+            '<path d="M50 28 Q50 14 58 10" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round"/>' +
+            /* Leaf */
+            '<path d="M53 22 Q68 12 72 22 Q64 30 53 22 Z" fill="' + leafFill + '" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>' +
+            /* Apple Body */
+            '<path d="M50 30 C36 22, 16 32, 18 56 C20 78, 36 88, 46 86 C49 85, 51 85, 54 86 C64 88, 80 78, 82 56 C84 32, 64 22, 50 30 Z" ' +
+              'fill="' + bodyFill + '" stroke="#000" stroke-width="4.5" stroke-linejoin="round"' + strokeDash + '/>' +
+            shineMarkup +
+            faceMarkup +
+            sparkleMarkup +
+          '</svg>'
+        );
+      }
+
+      /* =========================================================
+         4. Application State & Math Engine
+         ========================================================= */
+      var app = Storage.load();
+      var question = null;
+      var fsmState = 'QUESTION'; /* QUESTION | OOPS | CELEBRATE */
+      var celebrateFrame = 1;
+      var celebrateTimer = null;
+      var resetConfirmPending = false;
+      var lastEqKey = '';
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function generateQuestion() {
+        var max = app.maxNum;
+        var op, a, b, answer, eqKey;
+        var attempts = 0;
+
+        do {
+          op = Math.random() < 0.55 ? '+' : '-';
+          if (op === '+') {
+            a = randInt(1, max - 1);
+            b = randInt(1, max - a);
+            answer = a + b;
+          } else {
+            a = randInt(2, max);
+            b = randInt(1, a - 1);
+            answer = a - b;
+          }
+          eqKey = a + op + b;
+          attempts++;
+        } while (eqKey === lastEqKey && attempts < 8);
+
+        lastEqKey = eqKey;
+
+        /* Build 3 distinct large choices */
+        var choices = [answer];
+        var pool = [];
+        var c;
+        for (c = 1; c <= max; c++) {
+          if (c !== answer) pool.push(c);
+        }
+        /* Prefer nearby distractors first */
+        pool.sort(function (x, y) {
+          return Math.abs(x - answer) - Math.abs(y - answer) + (Math.random() - 0.5);
+        });
+        while (choices.length < 3 && pool.length > 0) {
+          choices.push(pool.shift());
+        }
+        choices.sort(function (x, y) { return x - y; });
+
+        var applesA = [];
+        var applesB = [];
+        var i;
+        if (op === '+') {
+          for (i = 0; i < a; i++) applesA.push(false);
+          for (i = 0; i < b; i++) applesB.push(false);
+        } else {
+          /* Subtraction: start with all a apples bright/shiny */
+          for (i = 0; i < a; i++) applesA.push(true);
+        }
+
+        question = {
+          op: op,
+          a: a,
+          b: b,
+          answer: answer,
+          choices: choices,
+          wrongTried: {},
+          applesA: applesA,
+          applesB: applesB
+        };
+        fsmState = 'QUESTION';
+      }
+
+      /* =========================================================
+         5. DOM References & Rendering
+         ========================================================= */
+      var el = {
+        flash: document.getElementById('eink-flash'),
+        tabMath: document.getElementById('tab-math'),
+        tabTracing: document.getElementById('tab-tracing'),
+        starCounter: document.getElementById('star-counter'),
+        refreshBtn: document.getElementById('refresh-btn'),
+        mathView: document.getElementById('math-view'),
+        tracingView: document.getElementById('tracing-view'),
+        eqText: document.getElementById('equation-text'),
+        eqSub: document.getElementById('equation-sub'),
+        appleStage: document.getElementById('apple-stage'),
+        appleGroups: document.getElementById('apple-groups'),
+        hintPill: document.getElementById('hint-pill'),
+        feedback: document.getElementById('feedback-banner'),
+        choicesGrid: document.getElementById('choices-grid'),
+        nextBtn: document.getElementById('next-btn'),
+        tracingBadge: document.getElementById('tracing-badge'),
+        traceChars: document.getElementById('trace-chars'),
+        traceCanvas: document.getElementById('trace-canvas'),
+        traceClearBtn: document.getElementById('trace-clear-btn'),
+        parentTrigger: document.getElementById('parent-trigger'),
+        parentHint: document.getElementById('parent-hint'),
+        rangeIndicator: document.getElementById('range-indicator'),
+        parentModal: document.getElementById('parent-modal'),
+        closeModalBtn: document.getElementById('close-modal-btn'),
+        resetBtn: document.getElementById('reset-progress-btn')
+      };
+
+      function triggerEInkRefresh() {
+        el.flash.className = 'eink-flash black';
+        setTimeout(function () {
+          el.flash.className = 'eink-flash white';
+          setTimeout(function () {
+            el.flash.className = 'eink-flash';
+          }, 130);
+        }, 130);
+      }
+
+      function renderApples() {
+        var html = '';
+        var i, mood;
+
+        if (question.op === '+') {
+          html += '<div class="apple-group-box">';
+          for (i = 0; i < question.applesA.length; i++) {
+            if (fsmState === 'CELEBRATE') mood = 'celebrate';
+            else if (fsmState === 'OOPS') mood = 'oops';
+            else mood = question.applesA[i] ? 'shiny' : 'matte';
+
+            html += '<button class="apple-btn" type="button" data-group="A" data-idx="' + i + '">' +
+              getAppleSVG(mood, celebrateFrame) + '</button>';
+          }
+          html += '</div>';
+
+          html += '<div class="op-symbol">+</div>';
+
+          html += '<div class="apple-group-box">';
+          for (i = 0; i < question.applesB.length; i++) {
+            if (fsmState === 'CELEBRATE') mood = 'celebrate';
+            else if (fsmState === 'OOPS') mood = 'oops';
+            else mood = question.applesB[i] ? 'shiny' : 'matte';
+
+            html += '<button class="apple-btn" type="button" data-group="B" data-idx="' + i + '">' +
+              getAppleSVG(mood, celebrateFrame) + '</button>';
+          }
+          html += '</div>';
+        } else {
+          html += '<div class="apple-group-box single-group">';
+          for (i = 0; i < question.applesA.length; i++) {
+            if (fsmState === 'CELEBRATE') {
+              mood = question.applesA[i] ? 'celebrate' : 'eaten';
+            } else if (fsmState === 'OOPS') {
+              mood = question.applesA[i] ? 'oops' : 'eaten';
+            } else {
+              mood = question.applesA[i] ? 'shiny' : 'eaten';
+            }
+            html += '<button class="apple-btn" type="button" data-group="A" data-idx="' + i + '">' +
+              getAppleSVG(mood, celebrateFrame) + '</button>';
+          }
+          html += '</div>';
+        }
+
+        el.appleGroups.innerHTML = html;
+
+        /* Hint pill */
+        if (app.showHint) {
+          el.hintPill.classList.remove('hidden');
+          if (question.op === '+') {
+            var litCount = 0;
+            for (i = 0; i < question.applesA.length; i++) if (question.applesA[i]) litCount++;
+            for (i = 0; i < question.applesB.length; i++) if (question.applesB[i]) litCount++;
+            el.hintPill.textContent = I18N.hintAdd[app.lang](litCount, question.answer);
+          } else {
+            var leftCount = 0;
+            var eatenCount = 0;
+            for (i = 0; i < question.applesA.length; i++) {
+              if (question.applesA[i]) leftCount++;
+              else eatenCount++;
+            }
+            el.hintPill.textContent = I18N.hintSub[app.lang](leftCount, eatenCount);
+          }
+        } else {
+          el.hintPill.classList.add('hidden');
+        }
+      }
+
+      function renderChoices() {
+        if (fsmState === 'CELEBRATE') {
+          el.choicesGrid.classList.add('hidden');
+          el.nextBtn.classList.remove('hidden');
+          el.nextBtn.textContent = t('nextBtn');
+          return;
+        }
+
+        el.nextBtn.classList.add('hidden');
+        el.choicesGrid.classList.remove('hidden');
+
+        var html = '';
+        for (var i = 0; i < question.choices.length; i++) {
+          var val = question.choices[i];
+          var isWrong = !!question.wrongTried[val];
+          html += '<button class="choice-btn' + (isWrong ? ' wrong-used' : '') + '" type="button" data-choice="' + val + '"' +
+            (isWrong ? ' disabled' : '') + '>' + val + '</button>';
+        }
+        el.choicesGrid.innerHTML = html;
+      }
+
+      function renderMathView() {
+        var rightSide = fsmState === 'CELEBRATE' ? question.answer : '?';
+        el.eqText.textContent = question.a + ' ' + question.op + ' ' + question.b + ' = ' + rightSide;
+        el.eqSub.textContent = question.op === '+' ? t('addPrompt') : t('subPrompt');
+
+        if (fsmState === 'CELEBRATE') {
+          el.feedback.className = 'feedback-banner correct';
+        } else if (fsmState === 'OOPS') {
+          el.feedback.className = 'feedback-banner';
+          el.feedback.textContent = t('tryAgain');
+        } else {
+          el.feedback.className = 'feedback-banner';
+          el.feedback.textContent = t('pickAnswer');
+        }
+
+        renderApples();
+        renderChoices();
+      }
+
+      function renderChrome() {
+        el.tabMath.textContent = t('tabMath');
+        el.tabTracing.textContent = t('tabTracing');
+        el.refreshBtn.textContent = t('refresh');
+        el.starCounter.textContent = '★ ' + app.stars;
+        el.parentTrigger.textContent = t('parentBtn');
+        el.rangeIndicator.textContent = '1–' + app.maxNum;
+        el.tracingBadge.textContent = t('tracingBadge');
+        el.traceClearBtn.textContent = t('traceClear');
+        el.closeModalBtn.textContent = t('doneBtn');
+        el.resetBtn.textContent = resetConfirmPending ? t('resetConfirm') : t('resetBtn');
+
+        if (app.mode === 'math') {
+          el.tabMath.classList.add('active');
+          el.tabTracing.classList.remove('active');
+          el.mathView.classList.remove('hidden');
+          el.tracingView.classList.add('hidden');
+        } else {
+          el.tabTracing.classList.add('active');
+          el.tabMath.classList.remove('active');
+          el.tracingView.classList.remove('hidden');
+          el.mathView.classList.add('hidden');
+        }
+
+        /* Sync segmented buttons in Parent Modal */
+        var segs = document.querySelectorAll('.seg-btn');
+        for (var i = 0; i < segs.length; i++) {
+          var btn = segs[i];
+          var key = btn.getAttribute('data-setting');
+          var val = btn.getAttribute('data-val');
+          var current = String(app[key]);
+          if (current === val) btn.classList.add('active');
+          else btn.classList.remove('active');
+        }
+      }
+
+      /* =========================================================
+         6. Math Interaction Handlers
+         ========================================================= */
+      el.appleGroups.addEventListener('click', function (e) {
+        if (fsmState !== 'QUESTION') return;
+        var target = e.target;
+        while (target && target !== el.appleGroups && !target.getAttribute('data-idx')) {
+          target = target.parentNode;
+        }
+        if (!target || !target.getAttribute('data-idx')) return;
+
+        var group = target.getAttribute('data-group');
+        var idx = parseInt(target.getAttribute('data-idx'), 10);
+
+        if (group === 'A') {
+          question.applesA[idx] = !question.applesA[idx];
+        } else {
+          question.applesB[idx] = !question.applesB[idx];
+        }
+
+        renderApples();
+        /* 1-step discrete pop on the tapped apple */
+        var updatedBtn = el.appleGroups.querySelector('[data-group="' + group + '"][data-idx="' + idx + '"]');
+        if (updatedBtn) {
+          updatedBtn.classList.add('pop-apple');
+          setTimeout(function () {
+            updatedBtn.classList.remove('pop-apple');
+          }, 180);
+        }
+      });
+
+      el.choicesGrid.addEventListener('click', function (e) {
+        if (fsmState !== 'QUESTION') return;
+        var btn = e.target;
+        if (!btn || !btn.getAttribute('data-choice')) return;
+        var picked = parseInt(btn.getAttribute('data-choice'), 10);
+
+        if (picked === question.answer) {
+          fsmState = 'CELEBRATE';
+          celebrateFrame = 1;
+          app.stars += 1;
+          Storage.save(app);
+          el.starCounter.textContent = '★ ' + app.stars;
+
+          var msgObj = I18N.correctMsgs[Math.floor(Math.random() * I18N.correctMsgs.length)];
+          el.feedback.textContent = msgObj[app.lang] || msgObj.bi;
+
+          /* Discrete 2-frame celebration */
+          el.appleStage.classList.add('pop-step');
+          renderMathView();
+
+          if (celebrateTimer) clearTimeout(celebrateTimer);
+          celebrateTimer = setTimeout(function () {
+            el.appleStage.classList.remove('pop-step');
+            celebrateFrame = 2;
+            if (fsmState === 'CELEBRATE') {
+              renderApples();
+            }
+          }, 220);
+        } else {
+          question.wrongTried[picked] = true;
+          fsmState = 'OOPS';
+          renderMathView();
+          setTimeout(function () {
+            if (fsmState === 'OOPS') {
+              fsmState = 'QUESTION';
+              renderApples();
+            }
+          }, 340);
+        }
+      });
+
+      el.nextBtn.addEventListener('click', function () {
+        if (celebrateTimer) clearTimeout(celebrateTimer);
+        generateQuestion();
+        renderMathView();
+      });
+
+      /* =========================================================
+         7. Phase 2: Tracing Module Skeleton
+         ========================================================= */
+      var TracingModule = (function () {
+        var chars = ['1', '2', '3', '4', '5'];
+        var currentChar = '1';
+        var drawing = false;
+        var ctx = el.traceCanvas.getContext('2d');
+
+        function drawGuide() {
+          ctx.clearRect(0, 0, el.traceCanvas.width, el.traceCanvas.height);
+          /* Light dashed guide grid */
+          ctx.save();
+          ctx.strokeStyle = '#d4d4d4';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 8]);
+          ctx.beginPath();
+          ctx.moveTo(0, 140);
+          ctx.lineTo(340, 140);
+          ctx.moveTo(170, 0);
+          ctx.lineTo(170, 280);
+          ctx.stroke();
+
+          /* Large dashed/light guide character */
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#e0e0e0';
+          ctx.font = 'bold 210px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(currentChar, 170, 148);
+          ctx.restore();
+        }
+
+        function renderCharButtons() {
+          var html = '';
+          for (var i = 0; i < chars.length; i++) {
+            var ch = chars[i];
+            html += '<button class="trace-char-btn' + (ch === currentChar ? ' active' : '') +
+              '" type="button" data-tchar="' + ch + '">' + ch + '</button>';
+          }
+          el.traceChars.innerHTML = html;
+        }
+
+        function getPos(evt) {
+          var rect = el.traceCanvas.getBoundingClientRect();
+          var clientX = evt.touches && evt.touches.length ? evt.touches[0].clientX : evt.clientX;
+          var clientY = evt.touches && evt.touches.length ? evt.touches[0].clientY : evt.clientY;
+          return {
+            x: (clientX - rect.left) * (el.traceCanvas.width / rect.width),
+            y: (clientY - rect.top) * (el.traceCanvas.height / rect.height)
+          };
+        }
+
+        function startDraw(evt) {
+          evt.preventDefault();
+          drawing = true;
+          var p = getPos(evt);
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 12;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+        }
+
+        function moveDraw(evt) {
+          if (!drawing) return;
+          evt.preventDefault();
+          var p = getPos(evt);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }
+
+        function endDraw(evt) {
+          if (!drawing) return;
+          if (evt && evt.preventDefault) evt.preventDefault();
+          drawing = false;
+        }
+
+        function init() {
+          renderCharButtons();
+          drawGuide();
+
+          el.traceChars.addEventListener('click', function (e) {
+            var ch = e.target && e.target.getAttribute('data-tchar');
+            if (!ch) return;
+            currentChar = ch;
+            renderCharButtons();
+            drawGuide();
+          });
+
+          el.traceClearBtn.addEventListener('click', drawGuide);
+
+          el.traceCanvas.addEventListener('mousedown', startDraw);
+          el.traceCanvas.addEventListener('mousemove', moveDraw);
+          window.addEventListener('mouseup', endDraw);
+
+          el.traceCanvas.addEventListener('touchstart', startDraw, { passive: false });
+          el.traceCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+          el.traceCanvas.addEventListener('touchend', endDraw, { passive: false });
+          el.traceCanvas.addEventListener('touchcancel', endDraw, { passive: false });
+        }
+
+        return { init: init };
+      })();
+
+      /* =========================================================
+         8. Navigation & Parent Settings (Double-tap or Long-press)
+         ========================================================= */
+      el.tabMath.addEventListener('click', function () {
+        app.mode = 'math';
+        Storage.save(app);
+        renderChrome();
+      });
+
+      el.tabTracing.addEventListener('click', function () {
+        app.mode = 'tracing';
+        Storage.save(app);
+        renderChrome();
+      });
+
+      el.refreshBtn.addEventListener('click', triggerEInkRefresh);
+
+      /* Parent gate: double-tap (<650ms) OR long-press (>=700ms) */
+      var lastParentTap = 0;
+      var holdTimer = null;
+      var openedByHold = false;
+
+      function openParentModal() {
+        resetConfirmPending = false;
+        el.parentHint.textContent = '';
+        renderChrome();
+        el.parentModal.classList.remove('hidden');
+      }
+
+      function startHold() {
+        openedByHold = false;
+        holdTimer = setTimeout(function () {
+          openedByHold = true;
+          openParentModal();
+        }, 700);
+      }
+
+      function cancelHold() {
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+      }
+
+      el.parentTrigger.addEventListener('touchstart', startHold);
+      el.parentTrigger.addEventListener('touchend', cancelHold);
+      el.parentTrigger.addEventListener('touchcancel', cancelHold);
+      el.parentTrigger.addEventListener('mousedown', startHold);
+      el.parentTrigger.addEventListener('mouseup', cancelHold);
+      el.parentTrigger.addEventListener('mouseleave', cancelHold);
+
+      el.parentTrigger.addEventListener('click', function () {
+        if (openedByHold) {
+          openedByHold = false;
+          return;
+        }
+        var now = Date.now();
+        if (now - lastParentTap < 650) {
+          lastParentTap = 0;
+          openParentModal();
+        } else {
+          lastParentTap = now;
+          el.parentHint.textContent = t('parentHoldHint');
+          setTimeout(function () {
+            if (Date.now() - lastParentTap >= 650) {
+              el.parentHint.textContent = '';
+            }
+          }, 1600);
+        }
+      });
+
+      el.closeModalBtn.addEventListener('click', function () {
+        el.parentModal.classList.add('hidden');
+      });
+
+      el.parentModal.addEventListener('click', function (e) {
+        var btn = e.target;
+        var key = btn && btn.getAttribute('data-setting');
+        if (!key) return;
+        var rawVal = btn.getAttribute('data-val');
+
+        if (key === 'maxNum') {
+          app.maxNum = parseInt(rawVal, 10) === 10 ? 10 : 5;
+          generateQuestion();
+          renderMathView();
+        } else if (key === 'showHint') {
+          app.showHint = rawVal === 'true';
+          renderMathView();
+        } else if (key === 'lang') {
+          app.lang = rawVal;
+          renderMathView();
+        }
+
+        Storage.save(app);
+        renderChrome();
+      });
+
+      el.resetBtn.addEventListener('click', function () {
+        if (!resetConfirmPending) {
+          resetConfirmPending = true;
+          renderChrome();
+          setTimeout(function () {
+            if (resetConfirmPending) {
+              resetConfirmPending = false;
+              renderChrome();
+            }
+          }, 3000);
+        } else {
+          resetConfirmPending = false;
+          app.stars = 0;
+          Storage.save(app);
+          renderChrome();
+        }
+      });
+
+      /* =========================================================
+         9. Boot
+         ========================================================= */
+      generateQuestion();
+      renderChrome();
+      renderMathView();
+      TracingModule.init();
+    })();
+  </script>
+</body>
+</html>
