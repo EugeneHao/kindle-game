@@ -2141,6 +2141,25 @@
         var prevPt = null;
         var lastMidPt = null;
         var STROKE_WIDTH = 10;
+        var activeTouchPointers = {};
+        var drawingPointerId = null;
+        var strokeBackup = null;
+
+        function activeTouchCount() {
+          return Object.keys(activeTouchPointers).length;
+        }
+
+        function cancelCurrentStroke() {
+          if (strokeBackup) {
+            ctx.putImageData(strokeBackup.canvas, 0, 0);
+            inkCtx.putImageData(strokeBackup.ink, 0, 0);
+          }
+          drawing = false;
+          drawingPointerId = null;
+          prevPt = null;
+          lastMidPt = null;
+          strokeBackup = null;
+        }
 
         function strokeDot(targetCtx, p) {
           targetCtx.fillStyle = '#000000';
@@ -2172,16 +2191,22 @@
         }
 
         function startDraw(evt) {
-          evt.preventDefault();
           if (isBlockedTouch(evt)) {
             showPenWarning();
             return;
           }
+          if (evt.pointerType === 'touch' && activeTouchCount() > 1) return;
+          evt.preventDefault();
           if (autoScoreTimer) {
             clearTimeout(autoScoreTimer);
             autoScoreTimer = null;
           }
           drawing = true;
+          drawingPointerId = evt.pointerId === undefined ? null : evt.pointerId;
+          strokeBackup = {
+            canvas: ctx.getImageData(0, 0, el.traceCanvas.width, el.traceCanvas.height),
+            ink: inkCtx.getImageData(0, 0, inkCanvas.width, inkCanvas.height)
+          };
           el.tracePenHint.textContent = '';
           var p = getPos(evt);
           prevPt = p;
@@ -2191,6 +2216,11 @@
         }
 
         function moveDraw(evt) {
+          if (evt.pointerType === 'touch' && activeTouchCount() > 1) {
+            cancelCurrentStroke();
+            return;
+          }
+          if (drawingPointerId !== null && evt.pointerId !== drawingPointerId) return;
           if (!drawing) return;
           evt.preventDefault();
           if (isBlockedTouch(evt)) {
@@ -2213,6 +2243,7 @@
         }
 
         function endDraw(evt) {
+          if (drawingPointerId !== null && evt.pointerId !== drawingPointerId) return;
           if (!drawing) return;
           if (evt && evt.preventDefault) evt.preventDefault();
           if (lastMidPt && prevPt) {
@@ -2220,10 +2251,50 @@
             strokeLine(inkCtx, lastMidPt, prevPt);
           }
           drawing = false;
+          drawingPointerId = null;
           prevPt = null;
           lastMidPt = null;
+          strokeBackup = null;
           if (autoScoreTimer) clearTimeout(autoScoreTimer);
           autoScoreTimer = setTimeout(evaluateTracing, 1000);
+        }
+
+        function handlePointerDown(evt) {
+          if (evt.pointerType === 'touch') {
+            activeTouchPointers[evt.pointerId] = true;
+            if (activeTouchCount() > 1) {
+              cancelCurrentStroke();
+              return;
+            }
+          }
+          startDraw(evt);
+        }
+
+        function handlePointerEnd(evt) {
+          if (evt.pointerType === 'touch') delete activeTouchPointers[evt.pointerId];
+          if (drawingPointerId === evt.pointerId) endDraw(evt);
+        }
+
+        function trackAdditionalTouch(evt) {
+          if (evt.pointerType !== 'touch' || activeTouchPointers[evt.pointerId]) return;
+          activeTouchPointers[evt.pointerId] = true;
+          if (activeTouchCount() > 1) cancelCurrentStroke();
+        }
+
+        function handleTouchStart(evt) {
+          if (evt.touches.length > 1) {
+            cancelCurrentStroke();
+            return;
+          }
+          startDraw(evt);
+        }
+
+        function handleTouchMove(evt) {
+          if (evt.touches.length > 1) {
+            cancelCurrentStroke();
+            return;
+          }
+          moveDraw(evt);
         }
 
         function init() {
@@ -2298,17 +2369,18 @@
           el.traceClearBtn.addEventListener('click', drawGuide);
 
           if (window.PointerEvent) {
-            el.traceCanvas.addEventListener('pointerdown', startDraw);
+            el.traceCanvas.addEventListener('pointerdown', handlePointerDown);
             el.traceCanvas.addEventListener('pointermove', moveDraw);
-            window.addEventListener('pointerup', endDraw);
-            window.addEventListener('pointercancel', endDraw);
+            window.addEventListener('pointerdown', trackAdditionalTouch);
+            window.addEventListener('pointerup', handlePointerEnd);
+            window.addEventListener('pointercancel', handlePointerEnd);
           } else {
             el.traceCanvas.addEventListener('mousedown', startDraw);
             el.traceCanvas.addEventListener('mousemove', moveDraw);
             window.addEventListener('mouseup', endDraw);
 
-            el.traceCanvas.addEventListener('touchstart', startDraw, { passive: false });
-            el.traceCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+            el.traceCanvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+            el.traceCanvas.addEventListener('touchmove', handleTouchMove, { passive: false });
             el.traceCanvas.addEventListener('touchend', endDraw, { passive: false });
             el.traceCanvas.addEventListener('touchcancel', endDraw, { passive: false });
           }
