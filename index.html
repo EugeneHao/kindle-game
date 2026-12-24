@@ -231,6 +231,29 @@
       display: block;
     }
 
+    .apple-groups.compact-apples .apple-btn {
+      width: 58px;
+      height: 58px;
+      margin: 2px;
+    }
+
+    .apple-groups.compact-apples .apple-svg {
+      width: 50px;
+      height: 50px;
+    }
+
+    .apple-groups.mini-apples .apple-btn {
+      width: 44px;
+      height: 44px;
+      margin: 2px;
+      padding: 2px;
+    }
+
+    .apple-groups.mini-apples .apple-svg {
+      width: 38px;
+      height: 38px;
+    }
+
     .hint-pill {
       margin-top: 10px;
       padding: 4px 14px;
@@ -339,22 +362,109 @@
       margin-bottom: 10px;
     }
 
-    .trace-chars {
+    .trace-cats {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .trace-char-btn {
-      min-width: 64px;
-      min-height: 64px;
+    .trace-cat-btn {
+      min-width: 88px;
+      min-height: 52px;
+      padding: 6px 14px;
       margin: 4px;
       border: 3px solid #000000;
       border-radius: 12px;
       background: #ffffff;
       color: #000000;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .trace-cat-btn.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .trace-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .trace-step-btn {
+      min-width: 64px;
+      min-height: 58px;
+      margin: 0 6px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
       font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .trace-step-btn:active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .trace-current-pill {
+      min-width: 110px;
+      min-height: 58px;
+      padding: 6px 14px;
+      margin: 0 4px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #f2f2f2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .trace-pick-btn {
+      min-width: 84px;
+      min-height: 58px;
+      padding: 6px 12px;
+      margin: 0 6px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .trace-pick-btn.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .trace-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 8px auto 14px auto;
+      max-width: 480px;
+    }
+
+    .trace-char-btn {
+      min-width: 54px;
+      min-height: 54px;
+      padding: 4px 10px;
+      margin: 4px;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 22px;
       font-weight: 900;
       cursor: pointer;
     }
@@ -561,7 +671,8 @@
         <button id="tab-tracing" class="tab-btn" type="button">Tracing 写字</button>
       </div>
       <div class="top-actions">
-        <div id="star-counter" class="star-badge" aria-label="Stars">★ 0</div>
+        <div id="star-counter" class="star-badge" aria-label="Stars">★ 0/100</div>
+        <div id="bean-counter" class="star-badge" aria-label="Chocolate Beans"></div>
         <button id="refresh-btn" class="refresh-btn" type="button">清屏</button>
       </div>
     </header>
@@ -587,9 +698,21 @@
     <!-- Phase 2: Tracing Skeleton -->
     <main id="tracing-view" class="main-stage hidden">
       <section class="tracing-card">
-        <div id="tracing-badge" class="coming-badge">Phase 2 Preview · 写字模块预留骨架</div>
-        <div id="trace-chars" class="trace-chars"></div>
-        <div class="trace-canvas-wrap">
+        <div id="tracing-badge" class="coming-badge">Phase 2 · 1–10 &amp; A–Z / a–z</div>
+        <div id="trace-cats" class="trace-cats">
+          <button class="trace-cat-btn active" data-tcat="nums" type="button">1–10</button>
+          <button class="trace-cat-btn" data-tcat="upper" type="button">A–Z</button>
+          <button class="trace-cat-btn" data-tcat="lower" type="button">a–z</button>
+          <button class="trace-cat-btn" data-tcat="words" type="button">Words 单词</button>
+        </div>
+        <div class="trace-nav">
+          <button id="trace-prev-btn" class="trace-step-btn" type="button" aria-label="Previous">‹</button>
+          <div id="trace-current-pill" class="trace-current-pill">1</div>
+          <button id="trace-next-btn" class="trace-step-btn" type="button" aria-label="Next">›</button>
+          <button id="trace-pick-btn" class="trace-pick-btn" type="button">选字 Pick</button>
+        </div>
+        <div id="trace-grid" class="trace-grid hidden"></div>
+        <div id="trace-canvas-wrap" class="trace-canvas-wrap">
           <canvas id="trace-canvas" width="340" height="280"></canvas>
         </div>
         <button id="trace-clear-btn" class="trace-clear-btn" type="button">清屏重写 · Clear</button>
@@ -615,10 +738,11 @@
       </div>
 
       <div class="setting-row">
-        <span id="lbl-max" class="setting-label">Number Range · 数字范围</span>
+        <span id="lbl-max" class="setting-label">Difficulty · 难度等级</span>
         <div class="seg-group">
-          <button class="seg-btn" data-setting="maxNum" data-val="5" type="button">1 – 5</button>
-          <button class="seg-btn" data-setting="maxNum" data-val="10" type="button">1 – 10</button>
+          <button class="seg-btn" data-setting="maxNum" data-val="5" type="button">Lv.1 · 1–5</button>
+          <button class="seg-btn" data-setting="maxNum" data-val="10" type="button">Lv.2 · 1–10</button>
+          <button class="seg-btn" data-setting="maxNum" data-val="20" type="button">Lv.3 · 1–20</button>
         </div>
       </div>
 
@@ -640,6 +764,14 @@
       </div>
 
       <div class="setting-row">
+        <span id="lbl-beans" class="setting-label">Chocolate Beans · 巧克力豆 (100★ = 1颗)</span>
+        <div style="display:flex; align-items:center; flex-wrap:wrap;">
+          <span id="modal-bean-count" style="font-size:18px; font-weight:900; margin-right:12px;">0</span>
+          <button id="give-bean-btn" class="seg-btn" type="button">已发 1 颗 (-1) · Give 1</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
         <span id="lbl-reset" class="setting-label">Progress · 进度管理</span>
         <button id="reset-progress-btn" class="danger-btn" type="button">Reset ★ · 重置星星</button>
       </div>
@@ -651,9 +783,30 @@
       'use strict';
 
       /* =========================================================
-         1. Safe Storage Module
+         1. Safe Automatic Storage Module (localStorage + Cookie)
          ========================================================= */
       var STORAGE_KEY = 'shiny_apple_kindle_v1';
+      var BEAN_COST = 100;
+
+      function readCookie(name) {
+        try {
+          var pairs = document.cookie ? document.cookie.split('; ') : [];
+          for (var i = 0; i < pairs.length; i++) {
+            var idx = pairs[i].indexOf('=');
+            if (idx > -1 && pairs[i].slice(0, idx) === name) {
+              return decodeURIComponent(pairs[i].slice(idx + 1));
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function writeCookie(name, val) {
+        try {
+          document.cookie = name + '=' + encodeURIComponent(val) + '; max-age=31536000; path=/; SameSite=Lax';
+        } catch (e) {}
+      }
+
       var Storage = {
         load: function () {
           var defaults = {
@@ -661,35 +814,44 @@
             maxNum: 5,
             showHint: true,
             lang: 'bi',
-            stars: 0
+            stars: 0,
+            beans: 0
           };
+          var raw = null;
           try {
-            var raw = window.localStorage.getItem(STORAGE_KEY);
-            if (!raw) return defaults;
+            raw = window.localStorage.getItem(STORAGE_KEY);
+          } catch (e) {}
+          if (!raw) {
+            raw = readCookie(STORAGE_KEY);
+          }
+          if (!raw) return defaults;
+          try {
             var parsed = JSON.parse(raw);
             return {
               mode: parsed.mode === 'tracing' ? 'tracing' : 'math',
-              maxNum: parsed.maxNum === 10 ? 10 : 5,
+              maxNum: (parsed.maxNum === 20 || parsed.maxNum === 10) ? parsed.maxNum : 5,
               showHint: typeof parsed.showHint === 'boolean' ? parsed.showHint : true,
               lang: (parsed.lang === 'en' || parsed.lang === 'zh' || parsed.lang === 'bi') ? parsed.lang : 'bi',
-              stars: typeof parsed.stars === 'number' && parsed.stars >= 0 ? Math.floor(parsed.stars) : 0
+              stars: typeof parsed.stars === 'number' && parsed.stars >= 0 ? Math.floor(parsed.stars) : 0,
+              beans: typeof parsed.beans === 'number' && parsed.beans >= 0 ? Math.floor(parsed.beans) : 0
             };
           } catch (e) {
             return defaults;
           }
         },
         save: function (state) {
+          var payload = JSON.stringify({
+            mode: state.mode,
+            maxNum: state.maxNum,
+            showHint: state.showHint,
+            lang: state.lang,
+            stars: state.stars,
+            beans: state.beans
+          });
           try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-              mode: state.mode,
-              maxNum: state.maxNum,
-              showHint: state.showHint,
-              lang: state.lang,
-              stars: state.stars
-            }));
-          } catch (e) {
-            /* Ignore storage quota/privacy mode errors */
-          }
+            window.localStorage.setItem(STORAGE_KEY, payload);
+          } catch (e) {}
+          writeCookie(STORAGE_KEY, payload);
         }
       };
 
@@ -725,6 +887,16 @@
           { en: 'You got it! Super! +1 ★', zh: '答对啦！真聪明！+1 ★', bi: 'You got it! 真聪明！+1 ★' },
           { en: 'Yay! Happy apples! +1 ★', zh: '耶！苹果笑哈哈！+1 ★', bi: 'Yay! 苹果笑哈哈！+1 ★' }
         ],
+        beanUnlocked: {
+          en: '100 ★! +1 Chocolate Bean!',
+          zh: '100 ★ 达成！自动兑换 1 颗巧克力豆！',
+          bi: '100 ★! +1 巧克力豆 Chocolate Bean!'
+        },
+        giveBeanBtn: {
+          en: 'Give 1 Bean (-1)',
+          zh: '已发 1 颗 (-1)',
+          bi: '已发 1 颗 (-1) · Give 1'
+        },
         nextBtn: { en: 'Next Question →', zh: '下一题 →', bi: 'Next · 下一题 →' },
         hintAdd: {
           en: function (lit, total) { return 'Shined: ' + lit + ' / ' + total; },
@@ -743,10 +915,11 @@
           bi: 'Tap again or hold · 再点一次或长按'
         },
         tracingBadge: {
-          en: 'Phase 2 Coming Soon · Basic Tracing',
-          zh: '二期写字模块 · 基础描红预览',
-          bi: 'Phase 2 Preview · 写字描红骨架'
+          en: 'Tracing · 1–10, A–Z, Words',
+          zh: '写字练习 · 数字、字母与简单单词',
+          bi: 'Tracing 写字 · 1–10 / A–Z / Words'
         },
+        tracePick: { en: 'All', zh: '选字', bi: '选字 All' },
         traceClear: { en: 'Clear', zh: '清屏重写', bi: '清屏重写 · Clear' },
         resetBtn: { en: 'Reset Stars ★', zh: '重置星星 ★', bi: 'Reset ★ · 重置星星' },
         resetConfirm: { en: 'Tap again to confirm!', zh: '再点一次确认清零！', bi: 'Confirm? · 再点确认！' },
@@ -871,11 +1044,31 @@
         do {
           op = Math.random() < 0.55 ? '+' : '-';
           if (op === '+') {
-            a = randInt(1, max - 1);
-            b = randInt(1, max - a);
+            if (max === 20 && Math.random() < 0.75) {
+              /* Weight Level 3 toward sums 11-20 */
+              var targetSum20 = randInt(11, 20);
+              a = randInt(1, targetSum20 - 1);
+              b = targetSum20 - a;
+            } else if (max === 10 && Math.random() < 0.75) {
+              /* Weight Level 2 toward sums 6-10 */
+              var targetSum = randInt(6, 10);
+              a = randInt(1, targetSum - 1);
+              b = targetSum - a;
+            } else {
+              a = randInt(1, max - 1);
+              b = randInt(1, max - a);
+            }
             answer = a + b;
           } else {
-            a = randInt(2, max);
+            if (max === 20 && Math.random() < 0.75) {
+              /* Weight Level 3 toward minuends 11-20 */
+              a = randInt(11, 20);
+            } else if (max === 10 && Math.random() < 0.75) {
+              /* Weight Level 2 toward minuends 6-10 */
+              a = randInt(6, 10);
+            } else {
+              a = randInt(2, max);
+            }
             b = randInt(1, a - 1);
             answer = a - b;
           }
@@ -933,6 +1126,9 @@
         tabMath: document.getElementById('tab-math'),
         tabTracing: document.getElementById('tab-tracing'),
         starCounter: document.getElementById('star-counter'),
+        beanCounter: document.getElementById('bean-counter'),
+        modalBeanCount: document.getElementById('modal-bean-count'),
+        giveBeanBtn: document.getElementById('give-bean-btn'),
         refreshBtn: document.getElementById('refresh-btn'),
         mathView: document.getElementById('math-view'),
         tracingView: document.getElementById('tracing-view'),
@@ -945,7 +1141,13 @@
         choicesGrid: document.getElementById('choices-grid'),
         nextBtn: document.getElementById('next-btn'),
         tracingBadge: document.getElementById('tracing-badge'),
-        traceChars: document.getElementById('trace-chars'),
+        traceCats: document.getElementById('trace-cats'),
+        tracePrevBtn: document.getElementById('trace-prev-btn'),
+        traceNextBtn: document.getElementById('trace-next-btn'),
+        traceCurrentPill: document.getElementById('trace-current-pill'),
+        tracePickBtn: document.getElementById('trace-pick-btn'),
+        traceGrid: document.getElementById('trace-grid'),
+        traceCanvasWrap: document.getElementById('trace-canvas-wrap'),
         traceCanvas: document.getElementById('trace-canvas'),
         traceClearBtn: document.getElementById('trace-clear-btn'),
         parentTrigger: document.getElementById('parent-trigger'),
@@ -1008,6 +1210,15 @@
               getAppleSVG(mood, celebrateFrame) + '</button>';
           }
           html += '</div>';
+        }
+
+        var totalApples = question.op === '+' ? (question.a + question.b) : question.a;
+        el.appleGroups.classList.remove('compact-apples');
+        el.appleGroups.classList.remove('mini-apples');
+        if (totalApples > 10) {
+          el.appleGroups.classList.add('mini-apples');
+        } else if (totalApples > 6) {
+          el.appleGroups.classList.add('compact-apples');
         }
 
         el.appleGroups.innerHTML = html;
@@ -1078,10 +1289,19 @@
         el.tabMath.textContent = t('tabMath');
         el.tabTracing.textContent = t('tabTracing');
         el.refreshBtn.textContent = t('refresh');
-        el.starCounter.textContent = '★ ' + app.stars;
+        el.starCounter.textContent = '★ ' + app.stars + '/' + BEAN_COST;
+        el.beanCounter.innerHTML =
+          '<svg width="20" height="20" viewBox="0 0 24 24" style="margin-right:5px;display:block;" aria-hidden="true">' +
+            '<ellipse cx="12" cy="12" rx="9" ry="7.5" fill="#000" stroke="#000" stroke-width="2"/>' +
+            '<path d="M7.5 10 Q9.5 7.5 12 7.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
+          '</svg>' + app.beans;
+        el.modalBeanCount.textContent = app.beans;
+        el.giveBeanBtn.textContent = t('giveBeanBtn');
+        el.giveBeanBtn.disabled = app.beans <= 0;
         el.parentTrigger.textContent = t('parentBtn');
-        el.rangeIndicator.textContent = '1–' + app.maxNum;
+        el.rangeIndicator.textContent = app.maxNum === 20 ? 'Lv.3 · 1–20' : (app.maxNum === 10 ? 'Lv.2 · 1–10' : 'Lv.1 · 1–5');
         el.tracingBadge.textContent = t('tracingBadge');
+        el.tracePickBtn.textContent = t('tracePick');
         el.traceClearBtn.textContent = t('traceClear');
         el.closeModalBtn.textContent = t('doneBtn');
         el.resetBtn.textContent = resetConfirmPending ? t('resetConfirm') : t('resetBtn');
@@ -1151,11 +1371,21 @@
           fsmState = 'CELEBRATE';
           celebrateFrame = 1;
           app.stars += 1;
+          var earnedBean = false;
+          if (app.stars >= BEAN_COST) {
+            app.beans += Math.floor(app.stars / BEAN_COST);
+            app.stars = app.stars % BEAN_COST;
+            earnedBean = true;
+          }
           Storage.save(app);
-          el.starCounter.textContent = '★ ' + app.stars;
+          renderChrome();
 
-          var msgObj = I18N.correctMsgs[Math.floor(Math.random() * I18N.correctMsgs.length)];
-          el.feedback.textContent = msgObj[app.lang] || msgObj.bi;
+          if (earnedBean) {
+            el.feedback.textContent = t('beanUnlocked');
+          } else {
+            var msgObj = I18N.correctMsgs[Math.floor(Math.random() * I18N.correctMsgs.length)];
+            el.feedback.textContent = msgObj[app.lang] || msgObj.bi;
+          }
 
           /* Discrete 2-frame celebration */
           el.appleStage.classList.add('pop-step');
@@ -1189,15 +1419,35 @@
       });
 
       /* =========================================================
-         7. Phase 2: Tracing Module Skeleton
+         7. Phase 2: Tracing Module (1-10, A-Z, a-z, Simple Words)
          ========================================================= */
       var TracingModule = (function () {
-        var chars = ['1', '2', '3', '4', '5'];
-        var currentChar = '1';
+        var sets = {
+          nums: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+          upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
+          lower: 'abcdefghijklmnopqrstuvwxyz'.split(''),
+          words: ['cat', 'dog', 'sun', 'mom', 'dad', 'apple', 'star', 'red', 'big', 'hat', 'cup', 'bus', 'car', 'bee', 'moon', 'book']
+        };
+        var currentCat = 'nums';
+        var currentIdx = 0;
+        var gridOpen = false;
         var drawing = false;
         var ctx = el.traceCanvas.getContext('2d');
 
+        function getCurrentChar() {
+          return sets[currentCat][currentIdx];
+        }
+
+        function getGuideFont(text) {
+          if (text.length <= 1) return 'bold 205px sans-serif';
+          if (text.length === 2) return 'bold 165px sans-serif';
+          if (text.length === 3) return 'bold 118px sans-serif';
+          if (text.length === 4) return 'bold 94px sans-serif';
+          return 'bold 78px sans-serif';
+        }
+
         function drawGuide() {
+          var ch = getCurrentChar();
           ctx.clearRect(0, 0, el.traceCanvas.width, el.traceCanvas.height);
           /* Light dashed guide grid */
           ctx.save();
@@ -1211,24 +1461,44 @@
           ctx.lineTo(170, 280);
           ctx.stroke();
 
-          /* Large dashed/light guide character */
+          /* Large light guide character or word */
           ctx.setLineDash([]);
           ctx.fillStyle = '#e0e0e0';
-          ctx.font = 'bold 210px sans-serif';
+          ctx.font = getGuideFont(ch);
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(currentChar, 170, 148);
+          ctx.fillText(ch, 170, 148);
           ctx.restore();
         }
 
-        function renderCharButtons() {
-          var html = '';
-          for (var i = 0; i < chars.length; i++) {
-            var ch = chars[i];
-            html += '<button class="trace-char-btn' + (ch === currentChar ? ' active' : '') +
-              '" type="button" data-tchar="' + ch + '">' + ch + '</button>';
+        function renderControls() {
+          var list = sets[currentCat];
+          el.traceCurrentPill.textContent = getCurrentChar() + ' (' + (currentIdx + 1) + '/' + list.length + ')';
+
+          var catBtns = el.traceCats.querySelectorAll('.trace-cat-btn');
+          for (var i = 0; i < catBtns.length; i++) {
+            var cat = catBtns[i].getAttribute('data-tcat');
+            if (cat === currentCat) catBtns[i].classList.add('active');
+            else catBtns[i].classList.remove('active');
           }
-          el.traceChars.innerHTML = html;
+
+          if (gridOpen) {
+            el.tracePickBtn.classList.add('active');
+            el.traceGrid.classList.remove('hidden');
+            el.traceCanvasWrap.classList.add('hidden');
+            el.traceClearBtn.classList.add('hidden');
+            var html = '';
+            for (var j = 0; j < list.length; j++) {
+              html += '<button class="trace-char-btn' + (j === currentIdx ? ' active' : '') +
+                '" type="button" data-tidx="' + j + '">' + list[j] + '</button>';
+            }
+            el.traceGrid.innerHTML = html;
+          } else {
+            el.tracePickBtn.classList.remove('active');
+            el.traceGrid.classList.add('hidden');
+            el.traceCanvasWrap.classList.remove('hidden');
+            el.traceClearBtn.classList.remove('hidden');
+          }
         }
 
         function getPos(evt) {
@@ -1268,14 +1538,46 @@
         }
 
         function init() {
-          renderCharButtons();
+          renderControls();
           drawGuide();
 
-          el.traceChars.addEventListener('click', function (e) {
-            var ch = e.target && e.target.getAttribute('data-tchar');
-            if (!ch) return;
-            currentChar = ch;
-            renderCharButtons();
+          el.traceCats.addEventListener('click', function (e) {
+            var cat = e.target && e.target.getAttribute('data-tcat');
+            if (!cat || !sets[cat]) return;
+            currentCat = cat;
+            currentIdx = 0;
+            gridOpen = false;
+            renderControls();
+            drawGuide();
+          });
+
+          el.tracePrevBtn.addEventListener('click', function () {
+            var len = sets[currentCat].length;
+            currentIdx = (currentIdx - 1 + len) % len;
+            gridOpen = false;
+            renderControls();
+            drawGuide();
+          });
+
+          el.traceNextBtn.addEventListener('click', function () {
+            var len = sets[currentCat].length;
+            currentIdx = (currentIdx + 1) % len;
+            gridOpen = false;
+            renderControls();
+            drawGuide();
+          });
+
+          el.tracePickBtn.addEventListener('click', function () {
+            gridOpen = !gridOpen;
+            renderControls();
+          });
+
+          el.traceGrid.addEventListener('click', function (e) {
+            var idxStr = e.target && e.target.getAttribute('data-tidx');
+            if (idxStr === null || idxStr === undefined) return;
+            currentIdx = parseInt(idxStr, 10);
+            gridOpen = false;
+            renderControls();
             drawGuide();
           });
 
@@ -1376,7 +1678,8 @@
         var rawVal = btn.getAttribute('data-val');
 
         if (key === 'maxNum') {
-          app.maxNum = parseInt(rawVal, 10) === 10 ? 10 : 5;
+          var parsedMax = parseInt(rawVal, 10);
+          app.maxNum = (parsedMax === 20 || parsedMax === 10) ? parsedMax : 5;
           generateQuestion();
           renderMathView();
         } else if (key === 'showHint') {
@@ -1389,6 +1692,14 @@
 
         Storage.save(app);
         renderChrome();
+      });
+
+      el.giveBeanBtn.addEventListener('click', function () {
+        if (app.beans > 0) {
+          app.beans -= 1;
+          Storage.save(app);
+          renderChrome();
+        }
       });
 
       el.resetBtn.addEventListener('click', function () {
@@ -1404,6 +1715,7 @@
         } else {
           resetConfirmPending = false;
           app.stars = 0;
+          app.beans = 0;
           Storage.save(app);
           renderChrome();
         }
