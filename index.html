@@ -694,6 +694,15 @@
       line-height: 1.1;
     }
 
+    .word-picture img {
+      display: block;
+      width: 112px;
+      height: 100px;
+      margin: 0 auto;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
     .word-clue {
       margin: 0;
       font-size: 22px;
@@ -3215,7 +3224,19 @@
           }
         }
 
+        var wordPixelArt = {
+          DOG: 'dog.png', CAT: 'cat.png', PIG: 'pig.png', COW: 'cow.png', DUCK: 'duck.png', FROG: 'frog.png',
+          LION: 'lion.png', BEAR: 'bear.png', GOAT: 'goat.png', SHEEP: 'sheep.png', HORSE: 'horse.png',
+          MOUSE: 'mouse.png', SNAKE: 'snake.png', TIGER: 'tiger.png', DEER: 'deer.png', APPLE: 'apple.png',
+          BREAD: 'breadloaf.png', CAKE: 'birthdaycake.png', PEACH: 'peach.png', LEMON: 'lemon.png', CUP: 'coffeecup.png',
+          KEY: 'key.png', SUN: 'sun.png', STAR: 'star.png', CLOUD: 'cloud.png', TREE: 'tree.png', ROCK: 'rock.png',
+          RIVER: 'river.png', LAKE: 'lake.png', HEART: 'heart.png'
+        };
+
         function wordPictureSvg(word) {
+          if (wordPixelArt[word]) {
+            return '<img src="assets/word-builder/' + wordPixelArt[word] + '" alt="">';
+          }
           var start = '<svg viewBox="0 0 120 86" width="128" height="92" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="white" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
           var art = '';
           var animals = ['DOG', 'CAT', 'PIG', 'COW', 'HEN', 'DUCK', 'FROG', 'FISH', 'BIRD', 'LION', 'BEAR', 'GOAT', 'SHEEP', 'HORSE', 'MOUSE', 'SNAKE', 'TIGER', 'DEER'];

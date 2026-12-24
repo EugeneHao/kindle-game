@@ -1,0 +1,9 @@
+Word Builder pixel illustrations
+
+Source: FreePixel, Everyday Icons (plain/flat PNG assets)
+Collection: https://freepixel.art/browse/everyday-icons/
+License: https://freepixel.art/license/
+
+The source page states that free assets may be used in personal and commercial games and apps, and may be modified and embedded in a larger creative work. Do not redistribute these PNGs as a standalone asset pack. The images in this folder are used only by the Kindle game.
+
+The downloaded PNGs were converted to grayscale with transparency preserved for Kindle display.
