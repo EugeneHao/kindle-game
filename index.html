@@ -123,6 +123,10 @@
       justify-content: flex-start;
     }
 
+    #math-view {
+      min-height: 0;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -133,13 +137,13 @@
       border: 4px solid #000000;
       border-radius: 20px;
       background: #ffffff;
-      padding: 16px 14px;
-      margin-bottom: 16px;
+      padding: 12px 12px;
+      margin-bottom: 10px;
       text-align: center;
     }
 
     .equation-text {
-      font-size: 54px;
+      font-size: 48px;
       font-weight: 900;
       letter-spacing: 2px;
       margin: 0;
@@ -147,8 +151,8 @@
     }
 
     .equation-sub {
-      margin-top: 8px;
-      font-size: 18px;
+      margin-top: 5px;
+      font-size: 16px;
       font-weight: 700;
       color: #222222;
       min-height: 26px;
@@ -162,9 +166,9 @@
       border: 3px solid #000000;
       border-radius: 20px;
       background: #fafafa;
-      padding: 16px 12px;
-      margin-bottom: 16px;
-      min-height: 170px;
+      padding: 10px 8px;
+      margin-bottom: 10px;
+      min-height: 130px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -259,12 +263,12 @@
     }
 
     .hint-pill {
-      margin-top: 10px;
-      padding: 4px 14px;
+      margin-top: 6px;
+      padding: 3px 12px;
       border: 2px solid #000000;
       border-radius: 999px;
       background: #ffffff;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 800;
     }
 
@@ -273,14 +277,14 @@
        ========================================================= */
     .feedback-banner {
       width: 100%;
-      min-height: 52px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
+      min-height: 44px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
       border: 3px solid #000000;
       border-radius: 14px;
       background: #ffffff;
       text-align: center;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -295,21 +299,22 @@
     .choices-grid {
       width: 100%;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: center;
+      gap: 6px;
     }
 
     .choice-btn {
-      min-width: 96px;
-      min-height: 76px;
-      flex: 1 1 28%;
-      max-width: 160px;
-      margin: 6px;
-      border: 4px solid #000000;
-      border-radius: 16px;
+      min-width: 0;
+      min-height: 60px;
+      flex: 1 1 0;
+      max-width: none;
+      margin: 0;
+      border: 3px solid #000000;
+      border-radius: 12px;
       background: #ffffff;
       color: #000000;
-      font-size: 36px;
+      font-size: 30px;
       font-weight: 900;
       cursor: pointer;
     }
@@ -552,22 +557,49 @@
     }
 
     .game-hud {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 17px;
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+      justify-content: start;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 15px;
       font-weight: 900;
     }
 
+    .game-overview {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .game-info-column {
+      flex: 1;
+      min-width: 0;
+    }
+
     .game-hud-pill {
-      padding: 4px 12px;
+      padding: 4px 8px;
       border: 2px solid #000000;
       border-radius: 999px;
       background: #f2f2f2;
     }
 
+    .game-hud-pill.leading {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .fruit-mark {
+      width: 18px;
+      height: 18px;
+      vertical-align: -4px;
+      margin-right: 3px;
+    }
+
     .game-canvas-wrap {
+      position: relative;
       width: 100%;
       max-width: 560px;
       margin: 0 auto 12px auto;
@@ -575,6 +607,23 @@
       border-radius: 14px;
       background: #ffffff;
       overflow: hidden;
+    }
+
+    .game-map-wrap {
+      flex: 0 0 128px;
+      width: 128px;
+      margin: 0;
+      border: 3px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    #game-map-canvas {
+      display: block;
+      width: 100%;
+      height: 88px;
+      background: #ffffff;
     }
 
     #game-canvas {
@@ -844,20 +893,31 @@
       </section>
     </main>
 
-    <!-- Phase 3: GBA Retro Racing Game -->
+    <!-- Phase 3: Game Arcade (Racer + Future Games) -->
     <main id="game-view" class="main-stage hidden">
       <section class="game-card">
-        <div class="game-hud">
-          <div id="game-score-pill" class="game-hud-pill">SCORE: 0</div>
-          <div id="game-best-pill" class="game-hud-pill">BEST: 0</div>
-          <div id="game-speed-pill" class="game-hud-pill">LVL: 1</div>
+        <div class="game-overview">
+          <div class="game-info-column">
+            <div class="trace-cats" style="margin-bottom:0;">
+              <button class="trace-cat-btn active" type="button">Racer (5★)</button>
+              <button class="trace-cat-btn" type="button" disabled style="opacity:0.45;">More Soon</button>
+            </div>
+            <div class="game-hud">
+              <div id="game-lap-pill" class="game-hud-pill">LAP: 1/3</div>
+              <div id="game-pos-pill" class="game-hud-pill">PLACE: 5/5</div>
+              <div id="game-fruit-pill" class="game-hud-pill"><svg class="fruit-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10C11 6 4 10 5 18c1 8 6 11 10 9 1-.5 2-.5 3 0 4 2 9-1 10-9 1-8-6-12-12-8Z" fill="#fff" stroke="#000" stroke-width="2.5"/><path d="M16 10c0-3 1-5 3-7" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M18 6c4-3 7-1 7 2-3 2-6 1-7-2Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>0</div>
+            </div>
+          </div>
+          <div class="game-map-wrap" aria-label="赛道地图">
+            <canvas id="game-map-canvas" width="184" height="126"></canvas>
+          </div>
         </div>
         <div class="game-canvas-wrap">
           <canvas id="game-canvas" width="560" height="300"></canvas>
         </div>
         <div class="game-controls">
           <button id="game-left-btn" class="steer-btn" type="button">◀ LEFT</button>
-          <button id="game-start-btn" class="game-start-btn" type="button">START</button>
+          <button id="game-start-btn" class="game-start-btn" type="button">START (5★)</button>
           <button id="game-right-btn" class="steer-btn" type="button">RIGHT ▶</button>
         </div>
       </section>
@@ -1053,6 +1113,16 @@
           zh: '差一点点！再数一数苹果哦。',
           bi: 'Almost! Count again · 再数一数哦'
         },
+        correctNoStars: {
+          en: 'Correct! No stars left for this question.',
+          zh: '答对啦！不过这题的星星已经扣完了。',
+          bi: 'Correct! 本题星星已经扣完了。'
+        },
+        wrongStarCount: {
+          en: 'Wrong: -1 ★. {n} ★ left for this question.',
+          zh: '答错扣 1 颗星，本题还剩 {n} 颗。',
+          bi: 'Wrong: -1 ★ · 本题剩 {n} ★'
+        },
         correctMsgs: [
           { en: 'Shiny! Awesome job!', zh: '闪亮亮！太棒啦！', bi: 'Shiny! 太棒啦！' },
           { en: 'You got it! Super!', zh: '答对啦！真聪明！', bi: 'You got it! 真聪明！' },
@@ -1075,9 +1145,9 @@
         },
         nextBtn: { en: 'Next Question →', zh: '下一题 →', bi: 'Next · 下一题 →' },
         hintAdd: {
-          en: function (lit, total) { return 'Shined: ' + lit + ' / ' + total; },
-          zh: function (lit, total) { return '已擦亮: ' + lit + ' / ' + total + ' 颗'; },
-          bi: function (lit, total) { return 'Shined 已擦亮: ' + lit + ' / ' + total; }
+          en: 'Look at the apples and count them yourself.',
+          zh: '自己看一看、数一数苹果。',
+          bi: 'Look and count · 自己数一数苹果。'
         },
         hintSub: {
           en: function (left, eaten) { return 'Left: ' + left + ' (Ate ' + eaten + ')'; },
@@ -1119,6 +1189,11 @@
           en: '★ Keep going! Cover a bit more of the gray lines.',
           zh: '★ 加油！再顺着灰线多描一点点哦～',
           bi: '★ Keep going! 再顺着灰线多描一点哦～'
+        },
+        traceTooMessy: {
+          en: '★ Too much outside! Clear and trace neatly.',
+          zh: '★ 涂到外面太多啦！清屏再工整描一次哦～',
+          bi: '★ Stay on lines! 涂到外面太多啦，清屏重写吧～'
         },
         resetBtn: { en: 'Reset Stars ★', zh: '重置星星 ★', bi: 'Reset ★ · 重置星星' },
         resetConfirm: { en: 'Tap again to confirm!', zh: '再点一次确认清零！', bi: 'Confirm? · 再点确认！' },
@@ -1278,7 +1353,8 @@
         pool.sort(function (x, y) {
           return Math.abs(x - answer) - Math.abs(y - answer) + (Math.random() - 0.5);
         });
-        while (choices.length < 3 && pool.length > 0) {
+        var choiceCount = max === 20 ? 5 : (max === 10 ? 4 : 3);
+        while (choices.length < choiceCount && pool.length > 0) {
           choices.push(pool.shift());
         }
         choices.sort(function (x, y) { return x - y; });
@@ -1300,6 +1376,7 @@
           answer: answer,
           choices: choices,
           wrongTried: {},
+          starsRemaining: getStarsForCurrentLevel(),
           applesA: applesA,
           applesB: applesB
         };
@@ -1421,10 +1498,7 @@
         if (app.showHint) {
           el.hintPill.classList.remove('hidden');
           if (question.op === '+') {
-            var litCount = 0;
-            for (i = 0; i < question.applesA.length; i++) if (question.applesA[i]) litCount++;
-            for (i = 0; i < question.applesB.length; i++) if (question.applesB[i]) litCount++;
-            el.hintPill.textContent = I18N.hintAdd[app.lang](litCount, question.answer);
+            el.hintPill.textContent = I18N.hintAdd[app.lang];
           } else {
             var leftCount = 0;
             var eatenCount = 0;
@@ -1469,7 +1543,7 @@
           el.feedback.className = 'feedback-banner correct';
         } else if (fsmState === 'OOPS') {
           el.feedback.className = 'feedback-banner';
-          el.feedback.textContent = t('tryAgain');
+          el.feedback.textContent = t('tryAgain') + ' ' + t('wrongStarCount').replace('{n}', question.starsRemaining);
         } else {
           el.feedback.className = 'feedback-banner';
           el.feedback.textContent = t('pickAnswer');
@@ -1598,10 +1672,12 @@
           fsmState = 'CELEBRATE';
           celebrateFrame = 1;
 
-          var gained = getStarsForCurrentLevel();
-          var rewardRes = awardStars(gained);
+          var gained = question.starsRemaining;
+          var rewardRes = gained > 0 ? awardStars(gained) : { earnedBean: false, hitDailyCap: false };
 
-          if (rewardRes.earnedBean) {
+          if (gained === 0) {
+            el.feedback.textContent = t('correctNoStars');
+          } else if (rewardRes.earnedBean) {
             el.feedback.textContent = t('beanUnlocked');
           } else if (rewardRes.hitDailyCap) {
             el.feedback.textContent = t('beanDailyCap');
@@ -1623,12 +1699,13 @@
           }, 220);
         } else {
           question.wrongTried[picked] = true;
+          question.starsRemaining = Math.max(0, question.starsRemaining - 1);
           fsmState = 'OOPS';
           renderMathView();
           setTimeout(function () {
             if (fsmState === 'OOPS') {
               fsmState = 'QUESTION';
-              renderApples();
+              renderMathView();
             }
           }, 340);
         }
@@ -1827,7 +1904,7 @@
           refHaloCtx.clearRect(0, 0, w, h);
           refHaloCtx.fillStyle = '#000000';
           refHaloCtx.strokeStyle = '#000000';
-          refHaloCtx.lineWidth = 26;
+          refHaloCtx.lineWidth = 14;
           refHaloCtx.lineJoin = 'round';
           refHaloCtx.font = font;
           refHaloCtx.textAlign = 'center';
@@ -1873,8 +1950,17 @@
 
           var coverage = hitCore / corePx;
           var precision = hitHalo / inkPx;
+          var outsideRatio = 1 - precision;
+          var excessRatio = inkPx / corePx;
 
-          if (coverage >= 0.40 && precision >= 0.50) {
+          /* Penalize scribbling / drawing outside the template */
+          if (outsideRatio > 0.35 || excessRatio > 2.0) {
+            el.traceScoreBanner.className = 'feedback-banner';
+            el.traceScoreBanner.textContent = t('traceTooMessy');
+            return;
+          }
+
+          if (coverage >= 0.45 && precision >= 0.72) {
             var greatList = I18N.traceGreat;
             var gMsg = greatList[Math.floor(Math.random() * greatList.length)];
             var textGreat = gMsg[app.lang] || gMsg.bi;
@@ -1887,7 +1973,7 @@
             }
             el.traceScoreBanner.className = 'feedback-banner correct';
             el.traceScoreBanner.textContent = textGreat;
-          } else if (coverage >= 0.22 && precision >= 0.42) {
+          } else if (coverage >= 0.28 && precision >= 0.62) {
             var goodList = I18N.traceGood;
             var okMsg = goodList[Math.floor(Math.random() * goodList.length)];
             var textGood = okMsg[app.lang] || okMsg.bi;
@@ -2096,67 +2182,209 @@
       })();
 
       /* =========================================================
-         8. Phase 3: GBA Retro Curving Road Racer (E-Ink Safe ~6.6 FPS)
+         8. Phase 3: GBA Retro Circuit Racer (5★ Entry, 3 Laps, 4 Rivals)
          ========================================================= */
       var GameModule = (function () {
+        var RACE_COST = 5;
+        var TOTAL_LAPS = 3;
+        var LAP_LEN = 140;
+        var TOTAL_DIST = TOTAL_LAPS * LAP_LEN;
+
         var canvas = document.getElementById('game-canvas');
         var ctx = canvas.getContext('2d');
-        var scorePill = document.getElementById('game-score-pill');
-        var bestPill = document.getElementById('game-best-pill');
-        var speedPill = document.getElementById('game-speed-pill');
+        var mapCanvas = document.getElementById('game-map-canvas');
+        var mapCtx = mapCanvas.getContext('2d');
+        var mapWrap = document.querySelector('.game-map-wrap');
+        var lapPill = document.getElementById('game-lap-pill');
+        var posPill = document.getElementById('game-pos-pill');
+        var fruitPill = document.getElementById('game-fruit-pill');
         var leftBtn = document.getElementById('game-left-btn');
         var rightBtn = document.getElementById('game-right-btn');
         var startBtn = document.getElementById('game-start-btn');
 
-        var state = 'IDLE'; /* IDLE | RUNNING | CRASHED */
+        var state = 'IDLE'; /* IDLE | RUNNING | PAUSED | FINISHED | NO_STARS */
         var loopTimer = null;
-        var score = 0;
         var tickCount = 0;
-        var carLane = 0; /* -1 (left), 0 (center), 1 (right) */
-        var carTilt = 0; /* -1, 0, 1 */
-        var roadCurve = 0; /* -1..1 */
+        var carLane = 0; /* -2 through 2: five lanes */
+        var carTilt = 0;
+        var stunTicks = 0;
+        var boostTicks = 0;
+        var roadCurve = 0;
         var targetCurve = 0;
-        var items = []; /* { lane: -1|0|1, z: 0..1, type: 'cone'|'car'|'star' } */
-
-        function updateHud() {
-          scorePill.textContent = 'SCORE: ' + score;
-          bestPill.textContent = 'BEST: ' + app.bestScore;
-          var lvl = Math.min(5, 1 + Math.floor(score / 150));
-          speedPill.textContent = 'LVL: ' + lvl;
-          if (state === 'RUNNING') startBtn.textContent = 'PAUSE';
-          else if (state === 'CRASHED') startBtn.textContent = 'RETRY';
-          else startBtn.textContent = 'START';
-        }
+        var playerDist = 0;
+        var finishRank = 5;
+        var fruitsCollected = 0;
+        var items = []; /* { lane, z, type: 'cone'|'fruit' } */
+        var rivals = []; /* { id, dist, speed, lane } */
 
         function resetRace() {
-          score = 0;
           tickCount = 0;
           carLane = 0;
           carTilt = 0;
+          stunTicks = 0;
+          boostTicks = 0;
           roadCurve = 0;
           targetCurve = 0;
+          playerDist = 0;
+          finishRank = 5;
+          fruitsCollected = 0;
           items = [];
+          /* 4 rivals with steady, beatable speeds */
+          rivals = [
+            { id: 'R1', dist: 1, speed: 1.33, lane: -2 },
+            { id: 'R2', dist: 4, speed: 1.41, lane: 2 },
+            { id: 'R3', dist: 7, speed: 1.49, lane: 0 },
+            { id: 'R4', dist: 10, speed: 1.57, lane: -1 }
+          ];
           updateHud();
         }
 
+        function getPlayerRank() {
+          var ahead = 0;
+          for (var i = 0; i < rivals.length; i++) {
+            if (rivals[i].dist > playerDist) ahead++;
+          }
+          return ahead + 1;
+        }
+
+        function updateHud() {
+          var lap = Math.min(TOTAL_LAPS, 1 + Math.floor(playerDist / LAP_LEN));
+          var rank = getPlayerRank();
+          lapPill.textContent = 'LAP: ' + lap + '/' + TOTAL_LAPS;
+          posPill.textContent = 'PLACE: ' + rank + '/5';
+          posPill.classList.toggle('leading', rank === 1 && state === 'RUNNING');
+          fruitPill.innerHTML = '<svg class="fruit-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10C11 6 4 10 5 18c1 8 6 11 10 9 1-.5 2-.5 3 0 4 2 9-1 10-9 1-8-6-12-12-8Z" fill="#fff" stroke="#000" stroke-width="2.5"/><path d="M16 10c0-3 1-5 3-7" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M18 6c4-3 7-1 7 2-3 2-6 1-7-2Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>' + fruitsCollected;
+
+          if (state === 'RUNNING') startBtn.textContent = 'PAUSE';
+          else if (state === 'PAUSED') startBtn.textContent = 'RESUME';
+          else if (state === 'FINISHED') startBtn.textContent = 'RETRY (5★)';
+          else startBtn.textContent = 'START (5★)';
+          mapWrap.classList.toggle('hidden', state === 'FINISHED');
+        }
+
         function spawnItem() {
-          var lane = Math.floor(Math.random() * 3) - 1;
-          var r = Math.random();
-          var type = r < 0.25 ? 'star' : (r < 0.65 ? 'cone' : 'car');
-          items.push({ lane: lane, z: 0.04, type: type });
+          var type = Math.random() < 0.28 ? 'fruit' : (Math.random() < 0.42 ? 'barrier' : 'cone');
+          var width = type === 'barrier' ? 2 : 1;
+          var lane = Math.floor(Math.random() * (6 - width)) - 2;
+          items.push({ lane: lane, width: width, z: 0.05, type: type });
+        }
+
+        function drawMiniMap() {
+          var w = mapCanvas.width;
+          var h = mapCanvas.height;
+          mapCtx.clearRect(0, 0, w, h);
+          mapCtx.fillStyle = '#ffffff';
+          mapCtx.fillRect(0, 0, w, h);
+          mapCtx.fillStyle = '#000000';
+          mapCtx.font = 'bold 12px sans-serif';
+          mapCtx.textAlign = 'left';
+          mapCtx.textBaseline = 'top';
+          mapCtx.fillText('3 LAP CIRCUIT', 8, 5);
+
+          /* Asymmetric circuit with long straights, a chicane and hairpins. */
+          var points = [
+            { x: 82, y: 24 }, { x: 153, y: 24 }, { x: 164, y: 34 },
+            { x: 141, y: 44 }, { x: 130, y: 55 }, { x: 143, y: 63 },
+            { x: 160, y: 58 }, { x: 168, y: 72 }, { x: 158, y: 87 },
+            { x: 130, y: 101 }, { x: 114, y: 88 }, { x: 97, y: 82 },
+            { x: 81, y: 92 }, { x: 64, y: 101 }, { x: 32, y: 94 },
+            { x: 20, y: 81 }, { x: 42, y: 61 }, { x: 21, y: 44 },
+            { x: 29, y: 31 }, { x: 57, y: 24 }, { x: 82, y: 24 }
+          ];
+          mapCtx.lineJoin = 'round';
+          mapCtx.strokeStyle = '#000000';
+          mapCtx.lineWidth = 12;
+          mapCtx.beginPath();
+          mapCtx.moveTo(points[0].x, points[0].y);
+          for (var line = 1; line < points.length; line++) mapCtx.lineTo(points[line].x, points[line].y);
+          mapCtx.stroke();
+          mapCtx.strokeStyle = '#ffffff';
+          mapCtx.lineWidth = 2;
+          mapCtx.beginPath();
+          mapCtx.moveTo(points[0].x, points[0].y);
+          for (var inner = 1; inner < points.length; inner++) mapCtx.lineTo(points[inner].x, points[inner].y);
+          mapCtx.stroke();
+
+          /* Checkered finish gate across the start/finish straight. */
+          mapCtx.strokeStyle = '#000000';
+          mapCtx.lineWidth = 1;
+          for (var row = 0; row < 4; row++) {
+            for (var col = 0; col < 2; col++) {
+              if ((row + col) % 2 === 0) {
+                mapCtx.fillStyle = '#000000';
+                mapCtx.fillRect(79 + col * 4, 17 + row * 4, 4, 4);
+              }
+            }
+          }
+          mapCtx.strokeStyle = '#000000';
+          mapCtx.lineWidth = 2;
+          mapCtx.beginPath();
+          mapCtx.moveTo(77, 14);
+          mapCtx.lineTo(77, 35);
+          mapCtx.moveTo(89, 14);
+          mapCtx.lineTo(89, 35);
+          mapCtx.moveTo(76, 14);
+          mapCtx.lineTo(90, 14);
+          mapCtx.stroke();
+          mapCtx.fillStyle = '#000000';
+          mapCtx.font = 'bold 9px sans-serif';
+          mapCtx.fillText('FINISH', 90, 15);
+
+          function dotPos(dist) {
+            var frac = (dist % LAP_LEN) / LAP_LEN;
+            var lengths = [];
+            var total = 0;
+            for (var p = 0; p < points.length - 1; p++) {
+              var len = Math.sqrt(Math.pow(points[p + 1].x - points[p].x, 2) + Math.pow(points[p + 1].y - points[p].y, 2));
+              lengths.push(len);
+              total += len;
+            }
+            var remaining = frac * total;
+            for (var q = 0; q < lengths.length; q++) {
+              if (remaining <= lengths[q]) {
+                var t = remaining / lengths[q];
+                return { x: points[q].x + (points[q + 1].x - points[q].x) * t, y: points[q].y + (points[q + 1].y - points[q].y) * t };
+              }
+              remaining -= lengths[q];
+            }
+            return points[0];
+          }
+
+          /* 4 Rivals */
+          for (var i = 0; i < rivals.length; i++) {
+            var rp = dotPos(rivals[i].dist);
+            mapCtx.fillStyle = '#ffffff';
+            mapCtx.strokeStyle = '#000000';
+            mapCtx.lineWidth = 2;
+            mapCtx.beginPath();
+            mapCtx.arc(rp.x, rp.y, 5, 0, Math.PI * 2);
+            mapCtx.fill();
+            mapCtx.stroke();
+          }
+
+          /* Player position is a small black dot with a white halo. */
+          var pp = dotPos(playerDist);
+          mapCtx.fillStyle = '#ffffff';
+          mapCtx.beginPath();
+          mapCtx.arc(pp.x, pp.y, 5, 0, Math.PI * 2);
+          mapCtx.fill();
+          mapCtx.fillStyle = '#000000';
+          mapCtx.beginPath();
+          mapCtx.arc(pp.x, pp.y, 3, 0, Math.PI * 2);
+          mapCtx.fill();
         }
 
         function drawScene() {
           var w = canvas.width;
           var h = canvas.height;
           var horizonY = 92;
-          var horizonX = w / 2 + roadCurve * 85;
-          var roadBottomW = 360;
-          var roadTopW = 54;
+          var horizonX = w / 2 + roadCurve * 80;
+          var roadBottomW = 460;
+          var roadTopW = 74;
 
           ctx.clearRect(0, 0, w, h);
 
-          /* Sky & Retro GBA Horizon Mountains */
+          /* Sky & Mountains */
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, w, horizonY);
           ctx.strokeStyle = '#000000';
@@ -2166,37 +2394,31 @@
           ctx.lineTo(w, horizonY);
           ctx.stroke();
 
-          /* Distant mountains shift opposite to road curve */
-          var mShift = -roadCurve * 35;
+          var mShift = -roadCurve * 30;
           ctx.beginPath();
           ctx.moveTo(0, horizonY);
           ctx.lineTo(80 + mShift, 48);
           ctx.lineTo(170 + mShift, horizonY);
           ctx.lineTo(260 + mShift, 38);
           ctx.lineTo(360 + mShift, horizonY);
-          ctx.lineTo(450 + mShift, 52);
-          ctx.lineTo(560 + mShift, horizonY);
           ctx.stroke();
 
-          /* Grass ground */
+          /* Grass */
           ctx.fillStyle = '#efefef';
           ctx.fillRect(0, horizonY, w, h - horizonY);
 
-          /* Perspective Road Slices (10 segments for crisp GBA look) */
+          /* Perspective Road Slices */
           var slices = 10;
-          var s;
-          for (s = 0; s < slices; s++) {
+          for (var s = 0; s < slices; s++) {
             var z0 = s / slices;
             var z1 = (s + 1) / slices;
             var y0 = horizonY + z0 * z0 * (h - horizonY);
             var y1 = horizonY + z1 * z1 * (h - horizonY);
-
             var cx0 = horizonX + (w / 2 - horizonX) * z0;
             var cx1 = horizonX + (w / 2 - horizonX) * z1;
             var rw0 = roadTopW + (roadBottomW - roadTopW) * z0;
             var rw1 = roadTopW + (roadBottomW - roadTopW) * z1;
 
-            /* Road surface */
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.moveTo(cx0 - rw0 / 2, y0);
@@ -2206,7 +2428,6 @@
             ctx.closePath();
             ctx.fill();
 
-            /* Alternating GBA curb blocks */
             var curbOn = ((s + tickCount) % 2) === 0;
             ctx.fillStyle = curbOn ? '#000000' : '#ffffff';
             var cw0 = Math.max(4, rw0 * 0.06);
@@ -2214,7 +2435,6 @@
             ctx.fillRect(cx0 - rw0 / 2 - cw0 / 2, y0, (cw0 + cw1) / 2, y1 - y0 + 1);
             ctx.fillRect(cx0 + rw0 / 2 - cw0 / 2, y0, (cw0 + cw1) / 2, y1 - y0 + 1);
 
-            /* Road borders */
             ctx.strokeStyle = '#000000';
             ctx.lineWidth = 3;
             ctx.beginPath();
@@ -2224,19 +2444,71 @@
             ctx.lineTo(cx1 + rw1 / 2, y1);
             ctx.stroke();
 
-            /* Dashed lane dividers */
+            /* Dashed dividers mark the boundaries of five equal lanes. */
             if (curbOn && s >= 1) {
-              ctx.lineWidth = 2;
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = 3;
               ctx.beginPath();
-              ctx.moveTo(cx0 - rw0 / 6, y0);
-              ctx.lineTo(cx1 - rw1 / 6, y1);
-              ctx.moveTo(cx0 + rw0 / 6, y0);
-              ctx.lineTo(cx1 + rw1 / 6, y1);
+              for (var laneMark = 0; laneMark < 4; laneMark++) {
+                var laneOffset = (laneMark - 1.5) * 0.2;
+                ctx.moveTo(cx0 + rw0 * laneOffset, y0);
+                ctx.lineTo(cx1 + rw1 * laneOffset, y1);
+              }
               ctx.stroke();
             }
           }
 
-          /* Obstacles & Stars sorted far-to-near */
+          /* Draw recognizable rival cars visible ahead on the road */
+          for (var rIdx = 0; rIdx < rivals.length; rIdx++) {
+            var rv = rivals[rIdx];
+            var diff = rv.dist - playerDist;
+            if (diff > 1 && diff < 22) {
+              var rz = 1 - (diff / 22);
+              var ry = horizonY + rz * rz * (h - horizonY);
+              var rcx = horizonX + (w / 2 - horizonX) * rz;
+              var rrw = roadTopW + (roadBottomW - roadTopW) * rz;
+              var rx = rcx + rv.lane * (rrw * 0.2);
+              var rsz = 16 + rz * 34;
+              var carW = rsz * 1.35;
+              var carH = rsz * 1.35;
+              /* Tires sit outside the body so the rear view reads as a car. */
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(rx - carW * 0.48, ry - carH * 0.12, carW * 0.19, carH * 0.5);
+              ctx.fillRect(rx + carW * 0.29, ry - carH * 0.12, carW * 0.19, carH * 0.5);
+              /* Rear body, broad bumper, hood and rear window */
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = Math.max(3, rsz * 0.13);
+              ctx.beginPath();
+              ctx.moveTo(rx - carW * 0.36, ry + carH * 0.38);
+              ctx.lineTo(rx - carW * 0.42, ry - carH * 0.02);
+              ctx.lineTo(rx - carW * 0.29, ry - carH * 0.38);
+              ctx.lineTo(rx - carW * 0.18, ry - carH * 0.48);
+              ctx.lineTo(rx + carW * 0.18, ry - carH * 0.48);
+              ctx.lineTo(rx + carW * 0.29, ry - carH * 0.38);
+              ctx.lineTo(rx + carW * 0.42, ry - carH * 0.02);
+              ctx.lineTo(rx + carW * 0.36, ry + carH * 0.38);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              /* Rear windshield */
+              ctx.fillStyle = '#000000';
+              ctx.beginPath();
+              ctx.moveTo(rx - carW * 0.22, ry - carH * 0.1);
+              ctx.lineTo(rx - carW * 0.16, ry - carH * 0.36);
+              ctx.lineTo(rx + carW * 0.16, ry - carH * 0.36);
+              ctx.lineTo(rx + carW * 0.22, ry - carH * 0.1);
+              ctx.closePath();
+              ctx.fill();
+              /* Rear lights and bumper stripe */
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(rx - carW * 0.32, ry + carH * 0.05, carW * 0.1, carH * 0.13);
+              ctx.fillRect(rx + carW * 0.22, ry + carH * 0.05, carW * 0.1, carH * 0.13);
+              ctx.fillRect(rx - carW * 0.25, ry + carH * 0.25, carW * 0.5, Math.max(2, carH * 0.06));
+            }
+          }
+
+          /* Draw Cones and Fruit */
           items.sort(function (a, b) { return a.z - b.z; });
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
@@ -2244,49 +2516,75 @@
             var iy = horizonY + iz * iz * (h - horizonY);
             var icx = horizonX + (w / 2 - horizonX) * iz;
             var irw = roadTopW + (roadBottomW - roadTopW) * iz;
-            var ix = icx + it.lane * (irw * 0.30);
-            var sz = 10 + iz * 34;
+            var obstacleCenterLane = it.lane + (it.width - 1) / 2;
+            var ix = icx + obstacleCenterLane * (irw * 0.2);
+            var sz = 14 + iz * 38;
 
             if (it.type === 'cone') {
               ctx.fillStyle = '#000000';
               ctx.beginPath();
-              ctx.moveTo(ix, iy - sz);
-              ctx.lineTo(ix - sz * 0.65, iy);
-              ctx.lineTo(ix + sz * 0.65, iy);
+              ctx.moveTo(ix, iy - sz * 1.2);
+              ctx.lineTo(ix - sz * 0.8, iy);
+              ctx.lineTo(ix + sz * 0.8, iy);
               ctx.closePath();
               ctx.fill();
               ctx.fillStyle = '#ffffff';
-              ctx.fillRect(ix - sz * 0.3, iy - sz * 0.45, sz * 0.6, Math.max(2, sz * 0.16));
-            } else if (it.type === 'car') {
+              ctx.fillRect(ix - sz * 0.52, iy - sz * 0.62, sz * 1.04, Math.max(4, sz * 0.24));
               ctx.fillStyle = '#000000';
-              ctx.fillRect(ix - sz * 0.7, iy - sz * 0.85, sz * 1.4, sz * 0.85);
+              ctx.fillRect(ix - sz * 0.8, iy - 4, sz * 1.6, 7);
+            } else if (it.type === 'barrier') {
+              var barrierW = irw * 0.4;
+              var barrierH = sz * 0.75;
+              /* A bold striped fence spans two full lanes. */
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(ix - barrierW / 2, iy - barrierH, barrierW, barrierH);
               ctx.fillStyle = '#ffffff';
-              ctx.fillRect(ix - sz * 0.45, iy - sz * 0.7, sz * 0.9, sz * 0.32);
-            } else {
-              /* Bonus Star */
+              ctx.fillRect(ix - barrierW * 0.42, iy - barrierH * 0.72, barrierW * 0.84, barrierH * 0.2);
+              ctx.fillRect(ix - barrierW * 0.42, iy - barrierH * 0.3, barrierW * 0.84, barrierH * 0.2);
               ctx.fillStyle = '#000000';
-              ctx.font = 'bold ' + Math.round(sz * 1.2) + 'px sans-serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'bottom';
-              ctx.fillText('★', ix, iy);
+              ctx.fillRect(ix - barrierW / 2 - 3, iy - 2, 6, 10);
+              ctx.fillRect(ix + barrierW / 2 - 3, iy - 2, 6, 10);
+            } else {
+              /* Clear outlined apple reward icon for e-ink screens */
+              var appleSize = sz * 0.68;
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = Math.max(2, appleSize * 0.1);
+              ctx.beginPath();
+              ctx.moveTo(ix, iy - appleSize * 0.55);
+              ctx.bezierCurveTo(ix - appleSize * 0.55, iy - appleSize * 0.85, ix - appleSize * 0.9, iy - appleSize * 0.35, ix - appleSize * 0.72, iy + appleSize * 0.15);
+              ctx.bezierCurveTo(ix - appleSize * 0.56, iy + appleSize * 0.75, ix - appleSize * 0.12, iy + appleSize * 0.86, ix, iy + appleSize * 0.7);
+              ctx.bezierCurveTo(ix + appleSize * 0.16, iy + appleSize * 0.86, ix + appleSize * 0.62, iy + appleSize * 0.72, ix + appleSize * 0.76, iy + appleSize * 0.12);
+              ctx.bezierCurveTo(ix + appleSize * 0.9, iy - appleSize * 0.37, ix + appleSize * 0.46, iy - appleSize * 0.8, ix, iy - appleSize * 0.55);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = Math.max(2, appleSize * 0.09);
+              ctx.beginPath();
+              ctx.moveTo(ix, iy - appleSize * 0.48);
+              ctx.quadraticCurveTo(ix - appleSize * 0.04, iy - appleSize * 0.72, ix + appleSize * 0.13, iy - appleSize * 0.86);
+              ctx.stroke();
+              ctx.fillStyle = '#000000';
+              ctx.beginPath();
+              ctx.ellipse(ix + appleSize * 0.3, iy - appleSize * 0.78, appleSize * 0.18, appleSize * 0.09, -0.4, 0, Math.PI * 2);
+              ctx.fill();
             }
           }
 
-          /* Player GBA Race Car at bottom */
-          var carX = w / 2 + carLane * 105 + carTilt * 10;
+          /* Player Car */
+          var carX = w / 2 + carLane * 92 + carTilt * 10;
           var carY = h - 32;
           ctx.save();
           ctx.translate(carX, carY);
           ctx.rotate(carTilt * 0.14);
 
-          /* Tires */
           ctx.fillStyle = '#000000';
           ctx.fillRect(-34, -22, 10, 18);
           ctx.fillRect(24, -22, 10, 18);
           ctx.fillRect(-38, 0, 12, 20);
           ctx.fillRect(26, 0, 12, 20);
 
-          /* Car Body */
           ctx.fillStyle = '#ffffff';
           ctx.strokeStyle = '#000000';
           ctx.lineWidth = 4;
@@ -2301,88 +2599,141 @@
           ctx.fill();
           ctx.stroke();
 
-          /* Windshield & Racing Stripe */
           ctx.fillStyle = '#000000';
           ctx.fillRect(-13, -16, 26, 12);
           ctx.fillRect(-4, 2, 8, 14);
           ctx.restore();
 
-          /* Overlay for IDLE or CRASHED */
+          if (stunTicks > 0 && state === 'RUNNING') {
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('SLOW!', carX, carY - 38);
+          }
+
+          drawMiniMap();
+
+          /* Status Overlay */
           if (state !== 'RUNNING') {
             ctx.fillStyle = '#ffffff';
             ctx.strokeStyle = '#000000';
             ctx.lineWidth = 4;
-            ctx.fillRect(w / 2 - 150, 108, 300, 74);
-            ctx.strokeRect(w / 2 - 150, 108, 300, 74);
+            ctx.fillRect(w / 2 - 175, 112, 350, 82);
+            ctx.strokeRect(w / 2 - 175, 112, 350, 82);
             ctx.fillStyle = '#000000';
-            ctx.font = 'bold 26px sans-serif';
+            ctx.font = 'bold 24px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(state === 'CRASHED' ? 'CRASH! SCORE: ' + score : 'GBA RETRO RACER', w / 2, 134);
-            ctx.font = 'bold 16px sans-serif';
-            ctx.fillText(state === 'CRASHED' ? 'Tap RETRY to race again!' : 'Tap START & steer LEFT / RIGHT!', w / 2, 164);
+
+            if (state === 'NO_STARS') {
+              ctx.fillText('NEED 5 ★ TO RACE!', w / 2, 138);
+              ctx.font = 'bold 15px sans-serif';
+              ctx.fillText('Earn stars in Math or Writing first!', w / 2, 168);
+            } else if (state === 'FINISHED') {
+              if (finishRank === 1) {
+                ctx.fillRect(w / 2 - 194, 100, 388, 108);
+                ctx.strokeRect(w / 2 - 194, 100, 388, 108);
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(w / 2 - 188, 106, 376, 96);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 29px sans-serif';
+                ctx.fillText('★ SUCCESS! ★', w / 2, 132);
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillText('1ST PLACE · ' + fruitsCollected + ' APPLES', w / 2, 170);
+              } else {
+                ctx.fillText('FINISH #' + finishRank + '! APPLES: ' + fruitsCollected, w / 2, 138);
+                ctx.font = 'bold 15px sans-serif';
+                ctx.fillText('Great race! Tap RETRY (5★)!', w / 2, 168);
+              }
+            } else if (state === 'PAUSED') {
+              ctx.fillText('PAUSED', w / 2, 138);
+              ctx.font = 'bold 15px sans-serif';
+              ctx.fillText('Tap RESUME to continue!', w / 2, 168);
+            } else {
+              ctx.fillText('CIRCUIT RACER · 3 LAPS', w / 2, 138);
+              ctx.font = 'bold 15px sans-serif';
+              ctx.fillText('Beat 4 rivals! Costs 5 ★ per race.', w / 2, 168);
+            }
           }
         }
 
         function step() {
           if (state !== 'RUNNING') return;
           tickCount++;
-          score += 5;
 
-          /* Smoothly change road curve every ~18 ticks */
-          if (tickCount % 18 === 0) {
+          /* Curve changes gently */
+          if (tickCount % 20 === 0) {
             var r = Math.random();
             targetCurve = r < 0.33 ? -1 : (r < 0.66 ? 1 : 0);
           }
-          if (roadCurve < targetCurve) roadCurve = Math.min(targetCurve, roadCurve + 0.15);
-          else if (roadCurve > targetCurve) roadCurve = Math.max(targetCurve, roadCurve - 0.15);
+          if (roadCurve < targetCurve) roadCurve = Math.min(targetCurve, roadCurve + 0.12);
+          else if (roadCurve > targetCurve) roadCurve = Math.max(targetCurve, roadCurve - 0.12);
 
-          /* Advance items */
-          var speedStep = 0.095 + Math.min(0.06, score * 0.00015);
+          /* Steady, kid-friendly speed */
+          var pSpeed = 1.65;
+          if (stunTicks > 0) {
+            pSpeed = 0.85;
+            stunTicks--;
+          } else if (boostTicks > 0) {
+            pSpeed = 2.2;
+            boostTicks--;
+          }
+          playerDist += pSpeed;
+
+          /* Advance 4 rivals */
+          for (var j = 0; j < rivals.length; j++) {
+            rivals[j].dist += rivals[j].speed;
+          }
+
+          /* Advance obstacles and fruit slowly */
+          var speedStep = stunTicks > 0 ? 0.045 : 0.068;
           var nextItems = [];
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
             it.z += speedStep;
-            if (it.z >= 0.85 && it.z <= 1.05 && it.lane === carLane) {
-              if (it.type === 'star') {
-                score += 25;
-                awardStars(1);
+            var hitsPlayerLane = carLane >= it.lane && carLane < it.lane + it.width;
+            if (it.z >= 0.84 && it.z <= 1.04 && hitsPlayerLane) {
+              if (it.type === 'fruit') {
+                boostTicks = 5;
+                fruitsCollected++;
                 continue;
               } else {
-                state = 'CRASHED';
-                if (score > app.bestScore) {
-                  app.bestScore = score;
-                  Storage.save(app);
-                }
-                stopLoop();
-                updateHud();
-                drawScene();
-                return;
+                stunTicks = 4;
+                continue;
               }
             }
-            if (it.z < 1.08) nextItems.push(it);
+            if (it.z < 1.06) nextItems.push(it);
           }
           items = nextItems;
 
-          /* Spawn new obstacles/stars */
-          if (tickCount % 7 === 0) {
+          if (tickCount % 9 === 0) {
             spawnItem();
           }
 
-          /* Decay car tilt after steering */
           carTilt = 0;
 
-          if (score > app.bestScore) {
-            app.bestScore = score;
-            Storage.save(app);
+          /* Check 3-Lap Finish */
+          if (playerDist >= TOTAL_DIST) {
+            playerDist = TOTAL_DIST;
+            state = 'FINISHED';
+            finishRank = getPlayerRank();
+            if (app.bestScore === 0 || finishRank < app.bestScore) {
+              app.bestScore = finishRank;
+              Storage.save(app);
+            }
+            stopLoop();
+            updateHud();
+            drawScene();
+            return;
           }
+
           updateHud();
           drawScene();
         }
 
         function startLoop() {
           if (loopTimer) clearInterval(loopTimer);
-          loopTimer = setInterval(step, 150);
+          loopTimer = setInterval(step, 220);
         }
 
         function stopLoop() {
@@ -2394,13 +2745,13 @@
 
         function steer(dir) {
           if (state !== 'RUNNING') return;
-          carLane = Math.max(-1, Math.min(1, carLane + dir));
+          carLane = Math.max(-2, Math.min(2, carLane + dir));
           carTilt = dir;
           drawScene();
         }
 
         function init() {
-          updateHud();
+          resetRace();
           drawScene();
 
           leftBtn.addEventListener('click', function () { steer(-1); });
@@ -2408,10 +2759,23 @@
 
           startBtn.addEventListener('click', function () {
             if (state === 'RUNNING') {
-              state = 'IDLE';
+              state = 'PAUSED';
               stopLoop();
+            } else if (state === 'PAUSED') {
+              state = 'RUNNING';
+              startLoop();
             } else {
-              if (state === 'CRASHED') resetRace();
+              /* Starting a fresh race costs 5 stars */
+              if (app.stars < RACE_COST) {
+                state = 'NO_STARS';
+                updateHud();
+                drawScene();
+                return;
+              }
+              app.stars -= RACE_COST;
+              Storage.save(app);
+              renderChrome();
+              resetRace();
               state = 'RUNNING';
               startLoop();
             }
@@ -2428,7 +2792,7 @@
 
         function pause() {
           if (state === 'RUNNING') {
-            state = 'IDLE';
+            state = 'PAUSED';
             stopLoop();
             updateHud();
             drawScene();
