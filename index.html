@@ -527,9 +527,16 @@
     }
 
     .trace-clear-btn {
-      min-width: 200px;
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 20;
+      width: calc(100vw - 40px);
+      max-width: 560px;
       min-height: 64px;
       padding: 10px 24px;
+      transform: translateX(-50%);
       border: 3px solid #000000;
       border-radius: 14px;
       background: #ffffff;
