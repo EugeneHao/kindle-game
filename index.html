@@ -729,6 +729,13 @@
       cursor: pointer;
     }
 
+    .word-next-btn:disabled {
+      background: #e6e6e6;
+      color: #777777;
+      border-color: #999999;
+      cursor: default;
+    }
+
     .game-controls {
       display: flex;
       justify-content: space-between;
@@ -1027,6 +1034,7 @@
           <div id="word-answer" class="word-answer" aria-live="polite"></div>
           <div id="word-letters" class="word-letters"></div>
           <div id="word-feedback" class="word-feedback"></div>
+          <button id="word-undo-btn" class="word-next-btn" type="button" disabled>Backspace · 退回一个字母</button>
           <button id="word-random-btn" class="word-next-btn" type="button">Random Card · 随机换卡</button>
           <button id="word-next-btn" class="word-next-btn hidden" type="button">Next Card · 下一张</button>
         </div>
@@ -3051,6 +3059,7 @@
         var letters = document.getElementById('word-letters');
         var feedback = document.getElementById('word-feedback');
         var nextBtn = document.getElementById('word-next-btn');
+        var undoBtn = document.getElementById('word-undo-btn');
         var randomBtn = document.getElementById('word-random-btn');
         var deck = [];
         var deckIndex = 0;
@@ -3218,6 +3227,7 @@
               ((used || hasMistake || isSolved) ? ' disabled' : '') + '>' + tiles[j].letter + '</button>';
           }
           letters.innerHTML = html;
+          undoBtn.disabled = selected.length === 0;
 
           nextBtn.classList.toggle('hidden', !hasMistake && !isSolved);
           if (hasMistake) {
@@ -3292,6 +3302,13 @@
           nextBtn.addEventListener('click', function () {
             if (hasMistake) resetAttempt();
             else if (isSolved) nextCard();
+          });
+          undoBtn.addEventListener('click', function () {
+            if (!selected.length) return;
+            selected.pop();
+            hasMistake = false;
+            isSolved = false;
+            draw();
           });
           randomBtn.addEventListener('click', randomCard);
           racerTab.addEventListener('click', function () { setMode('racer'); });
