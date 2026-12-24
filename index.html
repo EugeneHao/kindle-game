@@ -970,7 +970,7 @@
           <div id="trace-current-pill" class="trace-current-pill">1</div>
           <button id="trace-next-btn" class="trace-step-btn" type="button" aria-label="Next">›</button>
           <button id="trace-pick-btn" class="trace-pick-btn" type="button">选字 Pick</button>
-          <button id="trace-rand-btn" class="trace-pick-btn hidden" type="button">换一个 · Next</button>
+          <button id="trace-rand-btn" class="trace-pick-btn" type="button">随机 · Random</button>
         </div>
         <div id="trace-grid" class="trace-grid hidden"></div>
         <div id="trace-canvas-wrap" class="trace-canvas-wrap">
@@ -1020,6 +1020,7 @@
           <div id="word-answer" class="word-answer" aria-live="polite"></div>
           <div id="word-letters" class="word-letters"></div>
           <div id="word-feedback" class="word-feedback"></div>
+          <button id="word-random-btn" class="word-next-btn" type="button">Random Card · 随机换卡</button>
           <button id="word-next-btn" class="word-next-btn hidden" type="button">Next Card · 下一张</button>
         </div>
       </section>
@@ -1937,7 +1938,7 @@
           el.tracePrevBtn.classList.remove('hidden');
           el.traceNextBtn.classList.remove('hidden');
           el.tracePickBtn.classList.remove('hidden');
-          el.traceRandBtn.classList.add('hidden');
+          el.traceRandBtn.classList.remove('hidden');
 
           var list = sets[currentCat];
           el.traceCurrentPill.textContent = getCurrentChar() + ' (' + (currentIdx + 1) + '/' + list.length + ')';
@@ -2226,7 +2227,16 @@
           });
 
           el.traceRandBtn.addEventListener('click', function () {
-            pickRandomWord();
+            if (currentCat === 'words') {
+              pickRandomWord();
+            } else {
+              var list = sets[currentCat];
+              var next = currentIdx;
+              if (list.length > 1) {
+                while (next === currentIdx) next = Math.floor(Math.random() * list.length);
+              }
+              currentIdx = next;
+            }
             renderControls();
             drawGuide();
           });
@@ -3025,6 +3035,7 @@
         var letters = document.getElementById('word-letters');
         var feedback = document.getElementById('word-feedback');
         var nextBtn = document.getElementById('word-next-btn');
+        var randomBtn = document.getElementById('word-random-btn');
         var deck = [];
         var deckIndex = 0;
         var current = null;
@@ -3221,6 +3232,15 @@
           resetAttempt();
         }
 
+        function randomCard() {
+          var next = current;
+          if (words.length > 1) {
+            while (next === current) next = words[Math.floor(Math.random() * words.length)];
+          }
+          current = next;
+          resetAttempt();
+        }
+
         function setMode(mode) {
           var showWords = mode === 'words';
           if (showWords) GameModule.pause();
@@ -3257,6 +3277,7 @@
             if (hasMistake) resetAttempt();
             else if (isSolved) nextCard();
           });
+          randomBtn.addEventListener('click', randomCard);
           racerTab.addEventListener('click', function () { setMode('racer'); });
           wordsTab.addEventListener('click', function () { setMode('words'); });
         }
