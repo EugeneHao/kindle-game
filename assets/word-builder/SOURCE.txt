@@ -1,9 +1,9 @@
 Word Builder pixel illustrations
 
-Source: FreePixel, Everyday Icons (plain/flat PNG assets)
-Collection: https://freepixel.art/browse/everyday-icons/
-License: https://freepixel.art/license/
+100 per-word PNG images adapted from Twemoji.
+Source: https://github.com/twitter/twemoji/tree/master/assets/72x72
+Graphics authors: Twitter, Inc. and other Twemoji contributors.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License text: https://github.com/twitter/twemoji/blob/master/LICENSE-GRAPHICS
 
-The source page states that free assets may be used in personal and commercial games and apps, and may be modified and embedded in a larger creative work. Do not redistribute these PNGs as a standalone asset pack. The images in this folder are used only by the Kindle game.
-
-The downloaded PNGs were converted to grayscale with transparency preserved for Kindle display.
+Changes made for this game: images were converted to grayscale and resized to 48×48 pixels with nearest-neighbor sampling for Kindle e-ink display. Transparency was preserved. Each Word Builder noun has its own local PNG file so the game does not depend on external image loading.
