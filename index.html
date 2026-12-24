@@ -47,22 +47,24 @@
       border-bottom: 3px solid #000000;
       padding-bottom: 12px;
       margin-bottom: 16px;
+      flex-wrap: wrap;
     }
 
     .mode-tabs {
       display: flex;
       align-items: center;
+      margin-bottom: 4px;
     }
 
     .tab-btn {
       min-height: 54px;
-      padding: 8px 16px;
+      padding: 8px 14px;
       margin-right: 8px;
       border: 3px solid #000000;
       border-radius: 12px;
       background: #ffffff;
       color: #000000;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -75,25 +77,26 @@
     .top-actions {
       display: flex;
       align-items: center;
+      margin-bottom: 4px;
     }
 
     .star-badge {
       display: inline-flex;
       align-items: center;
       min-height: 54px;
-      padding: 6px 14px;
-      margin-right: 8px;
+      padding: 6px 12px;
+      margin-right: 6px;
       border: 3px solid #000000;
       border-radius: 12px;
       background: #f2f2f2;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 900;
     }
 
     .refresh-btn {
       min-height: 54px;
       min-width: 64px;
-      padding: 8px 14px;
+      padding: 8px 12px;
       border: 3px solid #000000;
       border-radius: 12px;
       background: #ffffff;
@@ -340,7 +343,7 @@
     }
 
     /* =========================================================
-       Phase 2: Tracing Skeleton
+       Phase 2: Tracing Module
        ========================================================= */
     .tracing-card {
       width: 100%;
@@ -370,15 +373,15 @@
     }
 
     .trace-cat-btn {
-      min-width: 88px;
+      min-width: 82px;
       min-height: 52px;
-      padding: 6px 14px;
+      padding: 6px 12px;
       margin: 4px;
       border: 3px solid #000000;
       border-radius: 12px;
       background: #ffffff;
       color: #000000;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -695,10 +698,10 @@
       <button id="next-btn" class="next-btn hidden" type="button">Next · 下一题 →</button>
     </main>
 
-    <!-- Phase 2: Tracing Skeleton -->
+    <!-- Phase 2: Tracing Module -->
     <main id="tracing-view" class="main-stage hidden">
       <section class="tracing-card">
-        <div id="tracing-badge" class="coming-badge">Phase 2 · 1–10 &amp; A–Z / a–z</div>
+        <div id="tracing-badge" class="coming-badge">Tracing · 1–10 / A–Z / Words</div>
         <div id="trace-cats" class="trace-cats">
           <button class="trace-cat-btn active" data-tcat="nums" type="button">1–10</button>
           <button class="trace-cat-btn" data-tcat="upper" type="button">A–Z</button>
@@ -725,7 +728,7 @@
         <button id="parent-trigger" class="parent-trigger" type="button">⚙ Parents · 家长设置</button>
         <span id="parent-hint" class="parent-hint"></span>
       </div>
-      <div id="range-indicator" style="font-size:14px; font-weight:700;">1–5</div>
+      <div id="range-indicator" style="font-size:14px; font-weight:700;">Lv.1 · 1–5 (+1★)</div>
     </footer>
   </div>
 
@@ -740,9 +743,9 @@
       <div class="setting-row">
         <span id="lbl-max" class="setting-label">Difficulty · 难度等级</span>
         <div class="seg-group">
-          <button class="seg-btn" data-setting="maxNum" data-val="5" type="button">Lv.1 · 1–5</button>
-          <button class="seg-btn" data-setting="maxNum" data-val="10" type="button">Lv.2 · 1–10</button>
-          <button class="seg-btn" data-setting="maxNum" data-val="20" type="button">Lv.3 · 1–20</button>
+          <button class="seg-btn" data-setting="maxNum" data-val="5" type="button">Lv.1 · 1–5 (+1★)</button>
+          <button class="seg-btn" data-setting="maxNum" data-val="10" type="button">Lv.2 · 1–10 (+2★)</button>
+          <button class="seg-btn" data-setting="maxNum" data-val="20" type="button">Lv.3 · 1–20 (+3★)</button>
         </div>
       </div>
 
@@ -764,11 +767,12 @@
       </div>
 
       <div class="setting-row">
-        <span id="lbl-beans" class="setting-label">Chocolate Beans · 巧克力豆 (100★ = 1颗)</span>
+        <span id="lbl-beans" class="setting-label">Chocolate Beans · 巧克力豆 (100★ = 1颗，每天最多1颗)</span>
         <div style="display:flex; align-items:center; flex-wrap:wrap;">
           <span id="modal-bean-count" style="font-size:18px; font-weight:900; margin-right:12px;">0</span>
           <button id="give-bean-btn" class="seg-btn" type="button">已发 1 颗 (-1) · Give 1</button>
         </div>
+        <div id="modal-bean-today" style="font-size:14px; font-weight:700; margin-top:4px; color:#333;"></div>
       </div>
 
       <div class="setting-row">
@@ -787,6 +791,13 @@
          ========================================================= */
       var STORAGE_KEY = 'shiny_apple_kindle_v1';
       var BEAN_COST = 100;
+
+      function getTodayStr() {
+        var d = new Date();
+        var m = d.getMonth() + 1;
+        var day = d.getDate();
+        return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+      }
 
       function readCookie(name) {
         try {
@@ -815,7 +826,8 @@
             showHint: true,
             lang: 'bi',
             stars: 0,
-            beans: 0
+            beans: 0,
+            lastBeanDate: ''
           };
           var raw = null;
           try {
@@ -833,7 +845,8 @@
               showHint: typeof parsed.showHint === 'boolean' ? parsed.showHint : true,
               lang: (parsed.lang === 'en' || parsed.lang === 'zh' || parsed.lang === 'bi') ? parsed.lang : 'bi',
               stars: typeof parsed.stars === 'number' && parsed.stars >= 0 ? Math.floor(parsed.stars) : 0,
-              beans: typeof parsed.beans === 'number' && parsed.beans >= 0 ? Math.floor(parsed.beans) : 0
+              beans: typeof parsed.beans === 'number' && parsed.beans >= 0 ? Math.floor(parsed.beans) : 0,
+              lastBeanDate: typeof parsed.lastBeanDate === 'string' ? parsed.lastBeanDate : ''
             };
           } catch (e) {
             return defaults;
@@ -846,7 +859,8 @@
             showHint: state.showHint,
             lang: state.lang,
             stars: state.stars,
-            beans: state.beans
+            beans: state.beans,
+            lastBeanDate: state.lastBeanDate
           });
           try {
             window.localStorage.setItem(STORAGE_KEY, payload);
@@ -883,14 +897,19 @@
           bi: 'Almost! Count again · 再数一数哦'
         },
         correctMsgs: [
-          { en: 'Shiny! Awesome job! +1 ★', zh: '闪亮亮！太棒啦！+1 ★', bi: 'Shiny! 太棒啦！+1 ★' },
-          { en: 'You got it! Super! +1 ★', zh: '答对啦！真聪明！+1 ★', bi: 'You got it! 真聪明！+1 ★' },
-          { en: 'Yay! Happy apples! +1 ★', zh: '耶！苹果笑哈哈！+1 ★', bi: 'Yay! 苹果笑哈哈！+1 ★' }
+          { en: 'Shiny! Awesome job!', zh: '闪亮亮！太棒啦！', bi: 'Shiny! 太棒啦！' },
+          { en: 'You got it! Super!', zh: '答对啦！真聪明！', bi: 'You got it! 真聪明！' },
+          { en: 'Yay! Happy apples!', zh: '耶！苹果笑哈哈！', bi: 'Yay! 苹果笑哈哈！' }
         ],
         beanUnlocked: {
           en: '100 ★! +1 Chocolate Bean!',
           zh: '100 ★ 达成！自动兑换 1 颗巧克力豆！',
           bi: '100 ★! +1 巧克力豆 Chocolate Bean!'
+        },
+        beanDailyCap: {
+          en: 'Today bean earned! Extra ★ saved for tomorrow.',
+          zh: '今日已换 1 颗豆啦！星星继续攒着明天换！',
+          bi: 'Today 1/1 bean! 星星继续攒着明天换！'
         },
         giveBeanBtn: {
           en: 'Give 1 Bean (-1)',
@@ -946,7 +965,6 @@
         if (mood === 'matte') {
           bodyFill = '#e6e6e6';
           leafFill = '#ffffff';
-          /* Calm waiting face */
           faceMarkup =
             '<path d="M35 55 Q39 58 43 55" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>' +
             '<path d="M57 55 Q61 58 65 55" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>' +
@@ -957,7 +975,6 @@
           shineMarkup =
             '<path d="M26 42 Q26 32 34 30" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>' +
             '<circle cx="25" cy="50" r="2.2" fill="#000"/>';
-          /* Bright cute eyes with catchlight + happy smile */
           faceMarkup =
             '<circle cx="39" cy="55" r="4.5" fill="#000"/>' +
             '<circle cx="37.5" cy="53.5" r="1.5" fill="#fff"/>' +
@@ -969,12 +986,10 @@
           leafFill = '#000000';
           shineMarkup =
             '<path d="M26 42 Q26 32 34 30" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>';
-          /* Laughing ^ ^ eyes + big D grin */
           faceMarkup =
             '<path d="M34 55 Q39 48 44 55" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>' +
             '<path d="M56 55 Q61 48 66 55" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>' +
             '<path d="M42 63 Q50 76 58 63 Z" fill="#000"/>';
-          /* Discrete 2-frame sparkle positions */
           if (frameVariant === 2) {
             sparkleMarkup =
               '<path d="M12 20 L14 26 L20 28 L14 30 L12 36 L10 30 L4 28 L10 26 Z" fill="#000"/>' +
@@ -988,7 +1003,6 @@
           bodyFill = '#f4f4f4';
           leafFill = '#ffffff';
           strokeDash = ' stroke-dasharray="6,5"';
-          /* Cute > < tongue-out face */
           faceMarkup =
             '<path d="M34 51 L43 55 L34 59" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
             '<path d="M66 51 L57 55 L66 59" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -1007,11 +1021,8 @@
 
         return (
           '<svg class="apple-svg" viewBox="0 0 100 100" aria-hidden="true">' +
-            /* Stem */
             '<path d="M50 28 Q50 14 58 10" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round"/>' +
-            /* Leaf */
             '<path d="M53 22 Q68 12 72 22 Q64 30 53 22 Z" fill="' + leafFill + '" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>' +
-            /* Apple Body */
             '<path d="M50 30 C36 22, 16 32, 18 56 C20 78, 36 88, 46 86 C49 85, 51 85, 54 86 C64 88, 80 78, 82 56 C84 32, 64 22, 50 30 Z" ' +
               'fill="' + bodyFill + '" stroke="#000" stroke-width="4.5" stroke-linejoin="round"' + strokeDash + '/>' +
             shineMarkup +
@@ -1026,11 +1037,17 @@
          ========================================================= */
       var app = Storage.load();
       var question = null;
-      var fsmState = 'QUESTION'; /* QUESTION | OOPS | CELEBRATE */
+      var fsmState = 'QUESTION';
       var celebrateFrame = 1;
       var celebrateTimer = null;
       var resetConfirmPending = false;
       var lastEqKey = '';
+
+      function getStarsForCurrentLevel() {
+        if (app.maxNum === 20) return 3;
+        if (app.maxNum === 10) return 2;
+        return 1;
+      }
 
       function randInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -1045,12 +1062,10 @@
           op = Math.random() < 0.55 ? '+' : '-';
           if (op === '+') {
             if (max === 20 && Math.random() < 0.75) {
-              /* Weight Level 3 toward sums 11-20 */
               var targetSum20 = randInt(11, 20);
               a = randInt(1, targetSum20 - 1);
               b = targetSum20 - a;
             } else if (max === 10 && Math.random() < 0.75) {
-              /* Weight Level 2 toward sums 6-10 */
               var targetSum = randInt(6, 10);
               a = randInt(1, targetSum - 1);
               b = targetSum - a;
@@ -1061,10 +1076,8 @@
             answer = a + b;
           } else {
             if (max === 20 && Math.random() < 0.75) {
-              /* Weight Level 3 toward minuends 11-20 */
               a = randInt(11, 20);
             } else if (max === 10 && Math.random() < 0.75) {
-              /* Weight Level 2 toward minuends 6-10 */
               a = randInt(6, 10);
             } else {
               a = randInt(2, max);
@@ -1078,14 +1091,12 @@
 
         lastEqKey = eqKey;
 
-        /* Build 3 distinct large choices */
         var choices = [answer];
         var pool = [];
         var c;
         for (c = 1; c <= max; c++) {
           if (c !== answer) pool.push(c);
         }
-        /* Prefer nearby distractors first */
         pool.sort(function (x, y) {
           return Math.abs(x - answer) - Math.abs(y - answer) + (Math.random() - 0.5);
         });
@@ -1101,7 +1112,6 @@
           for (i = 0; i < a; i++) applesA.push(false);
           for (i = 0; i < b; i++) applesB.push(false);
         } else {
-          /* Subtraction: start with all a apples bright/shiny */
           for (i = 0; i < a; i++) applesA.push(true);
         }
 
@@ -1128,6 +1138,7 @@
         starCounter: document.getElementById('star-counter'),
         beanCounter: document.getElementById('bean-counter'),
         modalBeanCount: document.getElementById('modal-bean-count'),
+        modalBeanToday: document.getElementById('modal-bean-today'),
         giveBeanBtn: document.getElementById('give-bean-btn'),
         refreshBtn: document.getElementById('refresh-btn'),
         mathView: document.getElementById('math-view'),
@@ -1223,7 +1234,6 @@
 
         el.appleGroups.innerHTML = html;
 
-        /* Hint pill */
         if (app.showHint) {
           el.hintPill.classList.remove('hidden');
           if (question.op === '+') {
@@ -1298,8 +1308,16 @@
         el.modalBeanCount.textContent = app.beans;
         el.giveBeanBtn.textContent = t('giveBeanBtn');
         el.giveBeanBtn.disabled = app.beans <= 0;
+
+        var redeemedToday = app.lastBeanDate === getTodayStr();
+        el.modalBeanToday.textContent = redeemedToday
+          ? '今日已兑换 · Today: 1 / 1'
+          : '今日未兑换 · Today: 0 / 1';
+
         el.parentTrigger.textContent = t('parentBtn');
-        el.rangeIndicator.textContent = app.maxNum === 20 ? 'Lv.3 · 1–20' : (app.maxNum === 10 ? 'Lv.2 · 1–10' : 'Lv.1 · 1–5');
+        el.rangeIndicator.textContent = app.maxNum === 20
+          ? 'Lv.3 · 1–20 (+3★)'
+          : (app.maxNum === 10 ? 'Lv.2 · 1–10 (+2★)' : 'Lv.1 · 1–5 (+1★)');
         el.tracingBadge.textContent = t('tracingBadge');
         el.tracePickBtn.textContent = t('tracePick');
         el.traceClearBtn.textContent = t('traceClear');
@@ -1318,8 +1336,7 @@
           el.mathView.classList.add('hidden');
         }
 
-        /* Sync segmented buttons in Parent Modal */
-        var segs = document.querySelectorAll('.seg-btn');
+        var segs = document.querySelectorAll('.seg-btn[data-setting]');
         for (var i = 0; i < segs.length; i++) {
           var btn = segs[i];
           var key = btn.getAttribute('data-setting');
@@ -1351,7 +1368,6 @@
         }
 
         renderApples();
-        /* 1-step discrete pop on the tapped apple */
         var updatedBtn = el.appleGroups.querySelector('[data-group="' + group + '"][data-idx="' + idx + '"]');
         if (updatedBtn) {
           updatedBtn.classList.add('pop-apple');
@@ -1370,24 +1386,36 @@
         if (picked === question.answer) {
           fsmState = 'CELEBRATE';
           celebrateFrame = 1;
-          app.stars += 1;
+
+          var gained = getStarsForCurrentLevel();
+          app.stars += gained;
+
           var earnedBean = false;
+          var hitDailyCap = false;
           if (app.stars >= BEAN_COST) {
-            app.beans += Math.floor(app.stars / BEAN_COST);
-            app.stars = app.stars % BEAN_COST;
-            earnedBean = true;
+            var today = getTodayStr();
+            if (app.lastBeanDate !== today) {
+              app.beans += 1;
+              app.stars -= BEAN_COST;
+              app.lastBeanDate = today;
+              earnedBean = true;
+            } else {
+              hitDailyCap = true;
+            }
           }
+
           Storage.save(app);
           renderChrome();
 
           if (earnedBean) {
             el.feedback.textContent = t('beanUnlocked');
+          } else if (hitDailyCap) {
+            el.feedback.textContent = t('beanDailyCap');
           } else {
             var msgObj = I18N.correctMsgs[Math.floor(Math.random() * I18N.correctMsgs.length)];
-            el.feedback.textContent = msgObj[app.lang] || msgObj.bi;
+            el.feedback.textContent = (msgObj[app.lang] || msgObj.bi) + ' +' + gained + ' ★';
           }
 
-          /* Discrete 2-frame celebration */
           el.appleStage.classList.add('pop-step');
           renderMathView();
 
@@ -1449,7 +1477,6 @@
         function drawGuide() {
           var ch = getCurrentChar();
           ctx.clearRect(0, 0, el.traceCanvas.width, el.traceCanvas.height);
-          /* Light dashed guide grid */
           ctx.save();
           ctx.strokeStyle = '#d4d4d4';
           ctx.lineWidth = 2;
@@ -1461,7 +1488,6 @@
           ctx.lineTo(170, 280);
           ctx.stroke();
 
-          /* Large light guide character or word */
           ctx.setLineDash([]);
           ctx.fillStyle = '#e0e0e0';
           ctx.font = getGuideFont(ch);
@@ -1613,7 +1639,6 @@
 
       el.refreshBtn.addEventListener('click', triggerEInkRefresh);
 
-      /* Parent gate: double-tap (<650ms) OR long-press (>=700ms) */
       var lastParentTap = 0;
       var holdTimer = null;
       var openedByHold = false;
@@ -1716,6 +1741,7 @@
           resetConfirmPending = false;
           app.stars = 0;
           app.beans = 0;
+          app.lastBeanDate = '';
           Storage.save(app);
           renderChrome();
         }
