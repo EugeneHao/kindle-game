@@ -1865,6 +1865,15 @@
         }
 
         function getGuideFont(text) {
+          if (currentCat === 'words') {
+            var wordSize = 220;
+            while (wordSize > 82) {
+              ctx.font = 'bold ' + wordSize + 'px sans-serif';
+              if (ctx.measureText(text).width <= el.traceCanvas.width - 56) break;
+              wordSize -= 4;
+            }
+            return 'bold ' + wordSize + 'px sans-serif';
+          }
           if (text.length <= 1) return 'bold 220px sans-serif';
           if (text.length === 2) return 'bold 190px sans-serif';
           if (text.length <= 4) return 'bold 148px sans-serif';
