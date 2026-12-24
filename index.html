@@ -793,6 +793,11 @@
       white-space: nowrap;
     }
 
+    .word-controls .word-control-icon {
+      margin-right: 3px;
+      font-size: 19px;
+    }
+
     .game-controls {
       display: flex;
       justify-content: space-between;
@@ -1097,9 +1102,10 @@
           <div id="word-letters" class="word-letters"></div>
           <div id="word-feedback" class="word-feedback"></div>
           <div class="word-controls">
-            <button id="word-undo-btn" class="word-next-btn" type="button" disabled>Undo</button>
-            <button id="word-random-btn" class="word-next-btn" type="button">Random</button>
-            <button id="word-next-btn" class="word-next-btn hidden" type="button">Next</button>
+            <button id="word-undo-btn" class="word-next-btn" type="button" disabled><span class="word-control-icon" aria-hidden="true">⌫</span>Undo</button>
+            <button id="word-random-btn" class="word-next-btn" type="button"><span class="word-control-icon" aria-hidden="true">⚄</span>Random</button>
+            <button id="word-next-btn" class="word-next-btn hidden" type="button"><span class="word-control-icon" aria-hidden="true">→</span>Next</button>
+            <button id="word-show-answer-btn" class="word-next-btn hidden" type="button"><span class="word-control-icon" aria-hidden="true">✓</span>Show</button>
           </div>
         </div>
       </section>
@@ -3198,6 +3204,7 @@
         var nextBtn = document.getElementById('word-next-btn');
         var undoBtn = document.getElementById('word-undo-btn');
         var randomBtn = document.getElementById('word-random-btn');
+        var showAnswerBtn = document.getElementById('word-show-answer-btn');
         var deck = [];
         var deckIndex = 0;
         var currentLevel = 1;
@@ -3206,6 +3213,8 @@
         var selected = [];
         var hasMistake = false;
         var isSolved = false;
+        var isRevealed = false;
+        var wrongAttempts = 0;
 
         function shuffle(array) {
           for (var i = array.length - 1; i > 0; i--) {
@@ -3241,7 +3250,16 @@
         }
 
         function wordPictureSvg(word) {
-          return '<img src="assets/word-builder/' + word.toLowerCase() + '.png" alt="">';
+          var imageNames = {
+            DOG: 'dog.png', CAT: 'cat.png', PIG: 'pig.png', COW: 'cow.png', HEN: 'hen.png', DUCK: 'duck.png',
+            FROG: 'frog.png', LION: 'lion.png', BEAR: 'bear.png', GOAT: 'goat.png', SHEEP: 'sheep.png',
+            HORSE: 'horse.png', MOUSE: 'mouse.png', SNAKE: 'snake.png', TIGER: 'tiger.png', DEER: 'deer.png',
+            APPLE: 'apple.png', BREAD: 'breadloaf.png', CAKE: 'birthdaycake.png', PEACH: 'peach.png',
+            LEMON: 'lemon.png', CUP: 'coffeecup.png', KEY: 'key.png', SUN: 'sun.png', STAR: 'star.png',
+            CLOUD: 'cloud.png', TREE: 'tree.png', ROCK: 'rock.png', RIVER: 'river.png', LAKE: 'lake.png',
+            HEART: 'heart.png'
+          };
+          return '<img src="assets/word-builder/' + (imageNames[word] || word.toLowerCase() + '.png') + '" alt="">';
         }
 
         function draw() {
@@ -3251,7 +3269,7 @@
           var built = selected.map(function (tile) { return tile.letter; }).join(' ');
           var blanks = [];
           for (var i = selected.length; i < current.word.length; i++) blanks.push('_');
-          answer.textContent = built + (built && blanks.length ? ' ' : '') + blanks.join(' ');
+          answer.textContent = isRevealed ? current.word.split('').join(' ') : built + (built && blanks.length ? ' ' : '') + blanks.join(' ');
 
           var html = '';
           for (var j = 0; j < tiles.length; j++) {
@@ -3262,22 +3280,28 @@
           letters.innerHTML = html;
           undoBtn.disabled = selected.length === 0;
 
-          nextBtn.classList.toggle('hidden', !hasMistake && !isSolved);
+          nextBtn.classList.toggle('hidden', !hasMistake && !isSolved && !isRevealed);
+          showAnswerBtn.classList.toggle('hidden', wrongAttempts < 2 || isSolved || isRevealed);
           if (hasMistake) {
             feedback.textContent = 'Not quite. Try again.';
-            nextBtn.textContent = 'Try Again';
+            nextBtn.innerHTML = '<span class="word-control-icon" aria-hidden="true">↻</span>Try';
           } else if (isSolved) {
             feedback.textContent = 'Great! ' + current.word;
-            nextBtn.textContent = 'Next';
+            nextBtn.innerHTML = '<span class="word-control-icon" aria-hidden="true">→</span>Next';
+          } else if (isRevealed) {
+            feedback.textContent = 'Answer: ' + current.word;
+            nextBtn.innerHTML = '<span class="word-control-icon" aria-hidden="true">→</span>Next';
           } else {
             feedback.textContent = 'Tap the letters in order';
           }
         }
 
-        function resetAttempt() {
+        function resetAttempt(keepWrongAttempts) {
           selected = [];
           hasMistake = false;
           isSolved = false;
+          isRevealed = false;
+          if (!keepWrongAttempts) wrongAttempts = 0;
           makeTiles();
           draw();
         }
@@ -3344,13 +3368,21 @@
             if (selected.length === current.word.length) {
               var built = selected.map(function (tile) { return tile.letter; }).join('');
               if (built === current.word) isSolved = true;
-              else hasMistake = true;
+              else {
+                hasMistake = true;
+                wrongAttempts++;
+              }
             }
             draw();
           });
           nextBtn.addEventListener('click', function () {
-            if (hasMistake) resetAttempt();
-            else if (isSolved) nextCard();
+            if (hasMistake) resetAttempt(true);
+            else if (isSolved || isRevealed) nextCard();
+          });
+          showAnswerBtn.addEventListener('click', function () {
+            if (wrongAttempts < 2 || isSolved || isRevealed) return;
+            isRevealed = true;
+            draw();
           });
           undoBtn.addEventListener('click', function () {
             if (!selected.length) return;

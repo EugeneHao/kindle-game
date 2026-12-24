@@ -1,9 +1,26 @@
-Word Builder pixel illustrations
+Word Builder image sources
 
-100 per-word PNG images adapted from Twemoji.
+There is one word-named local PNG for each of the 100 Word Builder entries. The original 30 FreePixel illustrations were kept for the same words; they were not replaced. Other words use matching Twemoji art unless a clearer specific asset is listed below.
+
+Twemoji
 Source: https://github.com/twitter/twemoji/tree/master/assets/72x72
 Graphics authors: Twitter, Inc. and other Twemoji contributors.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License text: https://github.com/twitter/twemoji/blob/master/LICENSE-GRAPHICS
+Changes: converted to grayscale and resized to 48×48 pixels with nearest-neighbor sampling for Kindle e-ink display.
 
-Changes made for this game: images were converted to grayscale and resized to 48×48 pixels with nearest-neighbor sampling for Kindle e-ink display. Transparency was preserved. Each Word Builder noun has its own local PNG file so the game does not depend on external image loading.
+Mother hen
+Source: FreePixel Everyday Icons, chicken-flat.png
+https://freepixel.art/browse/everyday-icons/
+License: free for personal and commercial use; no attribution required.
+Changes: converted to grayscale, transparency preserved.
+
+Playing card
+Source: Syed Sarib, “Playing card pixel art icon”
+https://syedsarib.com/libraries/pixel-icons/playing-card
+License: CC BY 4.0; credit: Syed Sarib.
+Changes: rasterized from the published 25×25 pixel SVG, converted to grayscale.
+
+Other preserved FreePixel illustrations
+Source: https://freepixel.art/browse/everyday-icons/
+License: free for personal and commercial use; no attribution required.
