@@ -752,6 +752,8 @@
         <div id="trace-canvas-wrap" class="trace-canvas-wrap">
           <canvas id="trace-canvas" width="560" height="300"></canvas>
         </div>
+        <div id="trace-score-banner" class="feedback-banner" style="margin-bottom:10px; min-height:48px; font-size:18px;"></div>
+        <div id="trace-pen-hint" style="min-height:22px; font-size:15px; font-weight:800; margin-bottom:6px;"></div>
         <button id="trace-clear-btn" class="trace-clear-btn" type="button">清屏重写 · Clear</button>
       </section>
     </main>
@@ -788,6 +790,14 @@
         <div class="seg-group">
           <button class="seg-btn" data-setting="showHint" data-val="true" type="button">On · 开启</button>
           <button class="seg-btn" data-setting="showHint" data-val="false" type="button">Off · 关闭</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span id="lbl-pen" class="setting-label">Tracing Input · 写字防误触 (锻炼用笔)</span>
+        <div class="seg-group">
+          <button class="seg-btn" data-setting="penOnly" data-val="true" type="button">Pen Only · 仅限用笔</button>
+          <button class="seg-btn" data-setting="penOnly" data-val="false" type="button">Finger + Pen · 手指+笔</button>
         </div>
       </div>
 
@@ -859,6 +869,7 @@
             mode: 'math',
             maxNum: 5,
             showHint: true,
+            penOnly: false,
             lang: 'bi',
             stars: 0,
             beans: 0,
@@ -878,6 +889,7 @@
               mode: parsed.mode === 'tracing' ? 'tracing' : 'math',
               maxNum: (parsed.maxNum === 20 || parsed.maxNum === 10) ? parsed.maxNum : 5,
               showHint: typeof parsed.showHint === 'boolean' ? parsed.showHint : true,
+              penOnly: typeof parsed.penOnly === 'boolean' ? parsed.penOnly : false,
               lang: (parsed.lang === 'en' || parsed.lang === 'zh' || parsed.lang === 'bi') ? parsed.lang : 'bi',
               stars: typeof parsed.stars === 'number' && parsed.stars >= 0 ? Math.floor(parsed.stars) : 0,
               beans: typeof parsed.beans === 'number' && parsed.beans >= 0 ? Math.floor(parsed.beans) : 0,
@@ -892,6 +904,7 @@
             mode: state.mode,
             maxNum: state.maxNum,
             showHint: state.showHint,
+            penOnly: state.penOnly,
             lang: state.lang,
             stars: state.stars,
             beans: state.beans,
@@ -975,6 +988,29 @@
         },
         tracePick: { en: 'All', zh: '选字', bi: '选字 All' },
         traceClear: { en: 'Clear', zh: '清屏重写', bi: '清屏重写 · Clear' },
+        penOnlyWarn: {
+          en: 'Please use your pen!',
+          zh: '请用笔写哦，不要用手指~',
+          bi: 'Use your pen · 请用笔写哦！'
+        },
+        tracePrompt: {
+          en: 'Trace along the gray lines! Auto-scores when you finish.',
+          zh: '顺着灰线描红，写完停顿 1 秒自动打分哦！',
+          bi: 'Trace along the lines · 写完自动打分！'
+        },
+        traceGreat: [
+          { en: '★★★ Super neat! Writing star!', zh: '★★★ 写得太工整啦！小小书法家！', bi: '★★★ Super neat! 小小书法家！' },
+          { en: '★★★ Shiny handwriting! Awesome!', zh: '★★★ 闪亮亮的好字！太棒了！', bi: '★★★ Shiny! 写得太棒啦！' }
+        ],
+        traceGood: [
+          { en: '★★ Great job! Keep it up!', zh: '★★ 写得不错哦！继续加油！', bi: '★★ Great job! 写得不错哦！' },
+          { en: '★★ Nice tracing! Getting better!', zh: '★★ 描得真棒！越来越厉害啦！', bi: '★★ Nice tracing! 越来越棒啦！' }
+        ],
+        traceKeepGoing: {
+          en: '★ Keep going! Cover a bit more of the gray lines.',
+          zh: '★ 加油！再顺着灰线多描一点点哦～',
+          bi: '★ Keep going! 再顺着灰线多描一点哦～'
+        },
         resetBtn: { en: 'Reset Stars ★', zh: '重置星星 ★', bi: 'Reset ★ · 重置星星' },
         resetConfirm: { en: 'Tap again to confirm!', zh: '再点一次确认清零！', bi: 'Confirm? · 再点确认！' },
         doneBtn: { en: 'Done', zh: '完成', bi: 'Done 完成' }
@@ -1195,6 +1231,8 @@
         traceGrid: document.getElementById('trace-grid'),
         traceCanvasWrap: document.getElementById('trace-canvas-wrap'),
         traceCanvas: document.getElementById('trace-canvas'),
+        traceScoreBanner: document.getElementById('trace-score-banner'),
+        tracePenHint: document.getElementById('trace-pen-hint'),
         traceClearBtn: document.getElementById('trace-clear-btn'),
         parentTrigger: document.getElementById('parent-trigger'),
         parentHint: document.getElementById('parent-hint'),
@@ -1412,6 +1450,26 @@
         }
       });
 
+      function awardStars(gained) {
+        app.stars += gained;
+        var earnedBean = false;
+        var hitDailyCap = false;
+        if (app.stars >= BEAN_COST) {
+          var today = getTodayStr();
+          if (app.lastBeanDate !== today) {
+            app.beans += 1;
+            app.stars -= BEAN_COST;
+            app.lastBeanDate = today;
+            earnedBean = true;
+          } else {
+            hitDailyCap = true;
+          }
+        }
+        Storage.save(app);
+        renderChrome();
+        return { earnedBean: earnedBean, hitDailyCap: hitDailyCap };
+      }
+
       el.choicesGrid.addEventListener('click', function (e) {
         if (fsmState !== 'QUESTION') return;
         var btn = e.target;
@@ -1423,28 +1481,11 @@
           celebrateFrame = 1;
 
           var gained = getStarsForCurrentLevel();
-          app.stars += gained;
+          var rewardRes = awardStars(gained);
 
-          var earnedBean = false;
-          var hitDailyCap = false;
-          if (app.stars >= BEAN_COST) {
-            var today = getTodayStr();
-            if (app.lastBeanDate !== today) {
-              app.beans += 1;
-              app.stars -= BEAN_COST;
-              app.lastBeanDate = today;
-              earnedBean = true;
-            } else {
-              hitDailyCap = true;
-            }
-          }
-
-          Storage.save(app);
-          renderChrome();
-
-          if (earnedBean) {
+          if (rewardRes.earnedBean) {
             el.feedback.textContent = t('beanUnlocked');
-          } else if (hitDailyCap) {
+          } else if (rewardRes.hitDailyCap) {
             el.feedback.textContent = t('beanDailyCap');
           } else {
             var msgObj = I18N.correctMsgs[Math.floor(Math.random() * I18N.correctMsgs.length)];
@@ -1537,6 +1578,15 @@
           var ch = getCurrentChar();
           var w = el.traceCanvas.width;
           var h = el.traceCanvas.height;
+          if (autoScoreTimer) {
+            clearTimeout(autoScoreTimer);
+            autoScoreTimer = null;
+          }
+          scoredThisRound = false;
+          inkCtx.clearRect(0, 0, w, h);
+          buildRefTemplates(ch);
+          resetTraceScoreBanner();
+
           ctx.clearRect(0, 0, w, h);
           ctx.save();
           ctx.strokeStyle = '#d4d4d4';
@@ -1624,30 +1674,225 @@
           };
         }
 
+        var penHintTimer = null;
+        var autoScoreTimer = null;
+        var scoredThisRound = false;
+
+        /* Offscreen canvases for clean pixel comparison (ink vs reference template) */
+        var inkCanvas = document.createElement('canvas');
+        inkCanvas.width = el.traceCanvas.width;
+        inkCanvas.height = el.traceCanvas.height;
+        var inkCtx = inkCanvas.getContext('2d');
+
+        var refCoreCanvas = document.createElement('canvas');
+        refCoreCanvas.width = el.traceCanvas.width;
+        refCoreCanvas.height = el.traceCanvas.height;
+        var refCoreCtx = refCoreCanvas.getContext('2d');
+
+        var refHaloCanvas = document.createElement('canvas');
+        refHaloCanvas.width = el.traceCanvas.width;
+        refHaloCanvas.height = el.traceCanvas.height;
+        var refHaloCtx = refHaloCanvas.getContext('2d');
+
+        function buildRefTemplates(ch) {
+          var w = refCoreCanvas.width;
+          var h = refCoreCanvas.height;
+          var font = getGuideFont(ch);
+
+          refCoreCtx.clearRect(0, 0, w, h);
+          refCoreCtx.fillStyle = '#000000';
+          refCoreCtx.font = font;
+          refCoreCtx.textAlign = 'center';
+          refCoreCtx.textBaseline = 'middle';
+          refCoreCtx.fillText(ch, w / 2, h / 2 + 8);
+
+          refHaloCtx.clearRect(0, 0, w, h);
+          refHaloCtx.fillStyle = '#000000';
+          refHaloCtx.strokeStyle = '#000000';
+          refHaloCtx.lineWidth = 26;
+          refHaloCtx.lineJoin = 'round';
+          refHaloCtx.font = font;
+          refHaloCtx.textAlign = 'center';
+          refHaloCtx.textBaseline = 'middle';
+          refHaloCtx.strokeText(ch, w / 2, h / 2 + 8);
+          refHaloCtx.fillText(ch, w / 2, h / 2 + 8);
+        }
+
+        function resetTraceScoreBanner() {
+          el.traceScoreBanner.className = 'feedback-banner';
+          el.traceScoreBanner.textContent = t('tracePrompt');
+        }
+
+        function evaluateTracing() {
+          var w = inkCanvas.width;
+          var h = inkCanvas.height;
+          var inkData = inkCtx.getImageData(0, 0, w, h).data;
+          var coreData = refCoreCtx.getImageData(0, 0, w, h).data;
+          var haloData = refHaloCtx.getImageData(0, 0, w, h).data;
+
+          var inkPx = 0;
+          var corePx = 0;
+          var hitCore = 0;
+          var hitHalo = 0;
+          var y, x, idx;
+
+          /* Sample every 4px for fast e-ink-friendly evaluation */
+          for (y = 0; y < h; y += 4) {
+            for (x = 0; x < w; x += 4) {
+              idx = (y * w + x) * 4 + 3;
+              var hasInk = inkData[idx] > 100;
+              var hasCore = coreData[idx] > 100;
+              var hasHalo = haloData[idx] > 100;
+
+              if (hasInk) inkPx++;
+              if (hasCore) corePx++;
+              if (hasInk && hasCore) hitCore++;
+              if (hasInk && hasHalo) hitHalo++;
+            }
+          }
+
+          if (inkPx < 20 || corePx === 0) return;
+
+          var coverage = hitCore / corePx;
+          var precision = hitHalo / inkPx;
+
+          if (coverage >= 0.40 && precision >= 0.50) {
+            var greatList = I18N.traceGreat;
+            var gMsg = greatList[Math.floor(Math.random() * greatList.length)];
+            var textGreat = gMsg[app.lang] || gMsg.bi;
+            if (!scoredThisRound) {
+              scoredThisRound = true;
+              var resG = awardStars(1);
+              if (resG.earnedBean) textGreat = t('beanUnlocked');
+              else if (resG.hitDailyCap) textGreat = t('beanDailyCap');
+              else textGreat += ' +1 ★';
+            }
+            el.traceScoreBanner.className = 'feedback-banner correct';
+            el.traceScoreBanner.textContent = textGreat;
+          } else if (coverage >= 0.22 && precision >= 0.42) {
+            var goodList = I18N.traceGood;
+            var okMsg = goodList[Math.floor(Math.random() * goodList.length)];
+            var textGood = okMsg[app.lang] || okMsg.bi;
+            if (!scoredThisRound) {
+              scoredThisRound = true;
+              var resOk = awardStars(1);
+              if (resOk.earnedBean) textGood = t('beanUnlocked');
+              else if (resOk.hitDailyCap) textGood = t('beanDailyCap');
+              else textGood += ' +1 ★';
+            }
+            el.traceScoreBanner.className = 'feedback-banner correct';
+            el.traceScoreBanner.textContent = textGood;
+          } else {
+            el.traceScoreBanner.className = 'feedback-banner';
+            el.traceScoreBanner.textContent = t('traceKeepGoing');
+          }
+        }
+
+        function isBlockedTouch(evt) {
+          if (!app.penOnly) return false;
+          if (evt.pointerType) {
+            return evt.pointerType === 'touch';
+          }
+          if (evt.touches || evt.type.indexOf('touch') === 0) {
+            return true;
+          }
+          return false;
+        }
+
+        function showPenWarning() {
+          el.tracePenHint.textContent = t('penOnlyWarn');
+          if (penHintTimer) clearTimeout(penHintTimer);
+          penHintTimer = setTimeout(function () {
+            el.tracePenHint.textContent = '';
+          }, 1800);
+        }
+
+        var prevPt = null;
+        var lastMidPt = null;
+        var STROKE_WIDTH = 10;
+
+        function strokeDot(targetCtx, p) {
+          targetCtx.fillStyle = '#000000';
+          targetCtx.beginPath();
+          targetCtx.arc(p.x, p.y, STROKE_WIDTH / 2, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+
+        function strokeQuad(targetCtx, fromPt, ctrlPt, toPt) {
+          targetCtx.strokeStyle = '#000000';
+          targetCtx.lineWidth = STROKE_WIDTH;
+          targetCtx.lineCap = 'round';
+          targetCtx.lineJoin = 'round';
+          targetCtx.beginPath();
+          targetCtx.moveTo(fromPt.x, fromPt.y);
+          targetCtx.quadraticCurveTo(ctrlPt.x, ctrlPt.y, toPt.x, toPt.y);
+          targetCtx.stroke();
+        }
+
+        function strokeLine(targetCtx, fromPt, toPt) {
+          targetCtx.strokeStyle = '#000000';
+          targetCtx.lineWidth = STROKE_WIDTH;
+          targetCtx.lineCap = 'round';
+          targetCtx.lineJoin = 'round';
+          targetCtx.beginPath();
+          targetCtx.moveTo(fromPt.x, fromPt.y);
+          targetCtx.lineTo(toPt.x, toPt.y);
+          targetCtx.stroke();
+        }
+
         function startDraw(evt) {
           evt.preventDefault();
+          if (isBlockedTouch(evt)) {
+            showPenWarning();
+            return;
+          }
+          if (autoScoreTimer) {
+            clearTimeout(autoScoreTimer);
+            autoScoreTimer = null;
+          }
           drawing = true;
+          el.tracePenHint.textContent = '';
           var p = getPos(evt);
-          ctx.strokeStyle = '#000000';
-          ctx.lineWidth = 12;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
+          prevPt = p;
+          lastMidPt = p;
+          strokeDot(ctx, p);
+          strokeDot(inkCtx, p);
         }
 
         function moveDraw(evt) {
           if (!drawing) return;
           evt.preventDefault();
+          if (isBlockedTouch(evt)) {
+            drawing = false;
+            return;
+          }
           var p = getPos(evt);
-          ctx.lineTo(p.x, p.y);
-          ctx.stroke();
+          var dx = p.x - prevPt.x;
+          var dy = p.y - prevPt.y;
+          if (dx * dx + dy * dy < 2.25) return;
+
+          var midPt = {
+            x: (prevPt.x + p.x) / 2,
+            y: (prevPt.y + p.y) / 2
+          };
+          strokeQuad(ctx, lastMidPt, prevPt, midPt);
+          strokeQuad(inkCtx, lastMidPt, prevPt, midPt);
+          lastMidPt = midPt;
+          prevPt = p;
         }
 
         function endDraw(evt) {
           if (!drawing) return;
           if (evt && evt.preventDefault) evt.preventDefault();
+          if (lastMidPt && prevPt) {
+            strokeLine(ctx, lastMidPt, prevPt);
+            strokeLine(inkCtx, lastMidPt, prevPt);
+          }
           drawing = false;
+          prevPt = null;
+          lastMidPt = null;
+          if (autoScoreTimer) clearTimeout(autoScoreTimer);
+          autoScoreTimer = setTimeout(evaluateTracing, 1000);
         }
 
         function init() {
@@ -1712,15 +1957,21 @@
 
           el.traceClearBtn.addEventListener('click', drawGuide);
 
-          el.traceCanvas.addEventListener('mousedown', startDraw);
-          el.traceCanvas.addEventListener('mousemove', moveDraw);
-          window.addEventListener('mouseup', endDraw);
+          if (window.PointerEvent) {
+            el.traceCanvas.addEventListener('pointerdown', startDraw);
+            el.traceCanvas.addEventListener('pointermove', moveDraw);
+            window.addEventListener('pointerup', endDraw);
+            window.addEventListener('pointercancel', endDraw);
+          } else {
+            el.traceCanvas.addEventListener('mousedown', startDraw);
+            el.traceCanvas.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
 
-          el.traceCanvas.addEventListener('touchstart', startDraw, { passive: false });
-          el.traceCanvas.addEventListener('touchmove', moveDraw, { passive: false });
-          el.traceCanvas.addEventListener('touchend', endDraw, { passive: false });
-          el.traceCanvas.addEventListener('touchcancel', endDraw, { passive: false });
-        }
+            el.traceCanvas.addEventListener('touchstart', startDraw, { passive: false });
+            el.traceCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+            el.traceCanvas.addEventListener('touchend', endDraw, { passive: false });
+            el.traceCanvas.addEventListener('touchcancel', endDraw, { passive: false });
+          }
 
         return { init: init };
       })();
@@ -1813,6 +2064,8 @@
         } else if (key === 'showHint') {
           app.showHint = rawVal === 'true';
           renderMathView();
+        } else if (key === 'penOnly') {
+          app.penOnly = rawVal === 'true';
         } else if (key === 'lang') {
           app.lang = rawVal;
           renderMathView();
