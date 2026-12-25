@@ -2521,6 +2521,7 @@
         var boostTicks = 0;
         var roadCurve = 0;
         var targetCurve = 0;
+        var sceneryOffset = 0;
         var playerDist = 0;
         var finishRank = 5;
         var fruitsCollected = 0;
@@ -2535,6 +2536,7 @@
           boostTicks = 0;
           roadCurve = 0;
           targetCurve = 0;
+          sceneryOffset = 0;
           playerDist = 0;
           finishRank = 5;
           fruitsCollected = 0;
@@ -2694,23 +2696,74 @@
 
           ctx.clearRect(0, 0, w, h);
 
-          /* Sky & Mountains */
+          /* Quiet scenery drifts slowly to suggest forward motion without busy flicker. */
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, w, horizonY);
+
+          function drawCloud(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = '#e5e5e5';
+            ctx.strokeStyle = '#999999';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-28, 7);
+            ctx.bezierCurveTo(-39, 7, -38, -7, -27, -8);
+            ctx.bezierCurveTo(-24, -23, -4, -24, 2, -11);
+            ctx.bezierCurveTo(15, -19, 29, -10, 27, 1);
+            ctx.bezierCurveTo(40, 3, 37, 12, 26, 12);
+            ctx.lineTo(-27, 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          var cloudCycle = 510;
+          var cloudX1 = ((92 - sceneryOffset * 1.4) % cloudCycle + cloudCycle) % cloudCycle - 32;
+          var cloudX2 = ((326 - sceneryOffset * 1.4) % cloudCycle + cloudCycle) % cloudCycle - 32;
+          drawCloud(cloudX1, 31, 0.72);
+          drawCloud(cloudX2, 57, 0.56);
+
+          /* A few quiet roadside trees add depth; the old alternating black curb posts are gone. */
+          function drawTree(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = '#bdbdbd';
+            ctx.strokeStyle = '#777777';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(-3, -10, 6, 14);
+            ctx.strokeRect(-3, -10, 6, 14);
+            ctx.beginPath();
+            ctx.moveTo(0, -43);
+            ctx.lineTo(-16, -13);
+            ctx.lineTo(-9, -13);
+            ctx.lineTo(-21, 0);
+            ctx.lineTo(21, 0);
+            ctx.lineTo(9, -13);
+            ctx.lineTo(16, -13);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          var treeDrift = sceneryOffset * 1.8;
+          var treeCycle = 620;
+          var treePositions = [18, 183, 363, 548];
+          for (var treeIndex = 0; treeIndex < treePositions.length; treeIndex++) {
+            var treeX = ((treePositions[treeIndex] - treeDrift) % treeCycle + treeCycle) % treeCycle;
+            if (treeX < w + 28) drawTree(treeX - 18, horizonY - 2, 0.62);
+          }
+
+          /* Keep a clear horizon line behind the moving scenery. */
           ctx.strokeStyle = '#000000';
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(0, horizonY);
           ctx.lineTo(w, horizonY);
-          ctx.stroke();
-
-          var mShift = -roadCurve * 30;
-          ctx.beginPath();
-          ctx.moveTo(0, horizonY);
-          ctx.lineTo(80 + mShift, 48);
-          ctx.lineTo(170 + mShift, horizonY);
-          ctx.lineTo(260 + mShift, 38);
-          ctx.lineTo(360 + mShift, horizonY);
           ctx.stroke();
 
           /* Grass */
@@ -2737,14 +2790,6 @@
             ctx.lineTo(cx1 - rw1 / 2, y1);
             ctx.closePath();
             ctx.fill();
-
-            /* Keep curb blocks fixed; alternating them per tick causes e-ink flicker. */
-            var curbOn = (s % 2) === 0;
-            ctx.fillStyle = curbOn ? '#000000' : '#ffffff';
-            var cw0 = Math.max(4, rw0 * 0.06);
-            var cw1 = Math.max(6, rw1 * 0.06);
-            ctx.fillRect(cx0 - rw0 / 2 - cw0 / 2, y0, (cw0 + cw1) / 2, y1 - y0 + 1);
-            ctx.fillRect(cx0 + rw0 / 2 - cw0 / 2, y0, (cw0 + cw1) / 2, y1 - y0 + 1);
 
             ctx.strokeStyle = '#000000';
             ctx.lineWidth = 3;
@@ -2973,6 +3018,7 @@
           /* Keep the road and guardrails fixed for a calmer e-ink display. */
           roadCurve = 0;
           targetCurve = 0;
+          if (tickCount % 3 === 0) sceneryOffset = (sceneryOffset + 4) % 700;
 
           /* Steady, kid-friendly speed */
           var pSpeed = 1.65;
