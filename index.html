@@ -527,16 +527,13 @@
     }
 
     .trace-clear-btn {
-      position: fixed;
-      left: 50%;
-      bottom: 10px;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      z-index: 20;
-      width: calc(100vw - 40px);
+      display: block;
+      position: static;
+      width: 100%;
       max-width: 560px;
-      min-height: 64px;
+      min-height: 56px;
+      margin: 0 auto 10px auto;
       padding: 10px 24px;
-      transform: translateX(-50%);
       border: 3px solid #000000;
       border-radius: 14px;
       background: #ffffff;
@@ -1052,9 +1049,9 @@
         <div id="trace-canvas-wrap" class="trace-canvas-wrap">
           <canvas id="trace-canvas" width="560" height="300"></canvas>
         </div>
+        <button id="trace-clear-btn" class="trace-clear-btn" type="button">Clear</button>
         <div id="trace-score-banner" class="feedback-banner" style="margin-bottom:10px; min-height:48px; font-size:18px;"></div>
         <div id="trace-pen-hint" style="min-height:22px; font-size:15px; font-weight:800; margin-bottom:6px;"></div>
-        <button id="trace-clear-btn" class="trace-clear-btn" type="button">Clear</button>
       </section>
     </main>
 
@@ -1951,19 +1948,19 @@
 
         function getGuideFont(text) {
           if (currentCat === 'words') {
-            var wordSize = 220;
-            while (wordSize > 82) {
+            var wordSize = 260;
+            while (wordSize > 100) {
               ctx.font = 'bold ' + wordSize + 'px sans-serif';
               if (ctx.measureText(text).width <= el.traceCanvas.width - 56) break;
               wordSize -= 4;
             }
             return 'bold ' + wordSize + 'px sans-serif';
           }
-          if (text.length <= 1) return 'bold 220px sans-serif';
-          if (text.length === 2) return 'bold 190px sans-serif';
-          if (text.length <= 4) return 'bold 148px sans-serif';
-          if (text.length <= 6) return 'bold 115px sans-serif';
-          return 'bold 88px sans-serif';
+          if (text.length <= 1) return 'bold 252px sans-serif';
+          if (text.length === 2) return 'bold 220px sans-serif';
+          if (text.length <= 4) return 'bold 170px sans-serif';
+          if (text.length <= 6) return 'bold 132px sans-serif';
+          return 'bold 100px sans-serif';
         }
 
         function drawGuide() {
@@ -1992,7 +1989,7 @@
           ctx.stroke();
 
           ctx.setLineDash([]);
-          ctx.fillStyle = '#e0e0e0';
+          ctx.fillStyle = '#c8c8c8';
           ctx.font = getGuideFont(ch);
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
@@ -2124,8 +2121,14 @@
 
           var inkPx = 0;
           var corePx = 0;
-          var hitCore = 0;
+          var hitBufferedCore = 0;
           var hitHalo = 0;
+          var sampleStep = 4;
+          var gridCols = Math.ceil(w / sampleStep);
+          var gridRows = Math.ceil(h / sampleStep);
+          var inkGrid = new Uint8Array(gridCols * gridRows);
+          var matchRadius = 14;
+          var matchCells = Math.ceil(matchRadius / sampleStep);
           var y, x, idx;
 
           /* Sample every 4px for fast e-ink-friendly evaluation */
@@ -2136,28 +2139,57 @@
               var hasCore = coreData[idx] > 100;
               var hasHalo = haloData[idx] > 100;
 
-              if (hasInk) inkPx++;
+              if (hasInk) {
+                inkPx++;
+                inkGrid[Math.floor(y / sampleStep) * gridCols + Math.floor(x / sampleStep)] = 1;
+              }
               if (hasCore) corePx++;
-              if (hasInk && hasCore) hitCore++;
               if (hasInk && hasHalo) hitHalo++;
+            }
+          }
+
+          /* Buffer each thin pen stroke by a small radius before matching it to
+             the filled glyph polygon. This scores the path's footprint instead
+             of demanding that a narrow line cover the whole heavy font stroke. */
+          for (y = 0; y < h; y += sampleStep) {
+            for (x = 0; x < w; x += sampleStep) {
+              idx = (y * w + x) * 4 + 3;
+              if (coreData[idx] <= 100) continue;
+              var gx = Math.floor(x / sampleStep);
+              var gy = Math.floor(y / sampleStep);
+              var foundInkNearby = false;
+              for (var oy = -matchCells; oy <= matchCells && !foundInkNearby; oy++) {
+                var ny = gy + oy;
+                if (ny < 0 || ny >= gridRows) continue;
+                for (var ox = -matchCells; ox <= matchCells; ox++) {
+                  if (ox * ox + oy * oy > matchCells * matchCells) continue;
+                  var nx = gx + ox;
+                  if (nx < 0 || nx >= gridCols) continue;
+                  if (inkGrid[ny * gridCols + nx]) {
+                    foundInkNearby = true;
+                    break;
+                  }
+                }
+              }
+              if (foundInkNearby) hitBufferedCore++;
             }
           }
 
           if (inkPx < 20 || corePx === 0) return;
 
-          var coverage = hitCore / corePx;
+          var coverage = hitBufferedCore / corePx;
           var precision = hitHalo / inkPx;
           var outsideRatio = 1 - precision;
           var excessRatio = inkPx / corePx;
 
           /* Penalize scribbling / drawing outside the template */
-          if (outsideRatio > 0.35 || excessRatio > 2.0) {
+          if (outsideRatio > 0.42 || excessRatio > 2.5) {
             el.traceScoreBanner.className = 'feedback-banner';
             el.traceScoreBanner.textContent = t('traceTooMessy');
             return;
           }
 
-          if (coverage >= 0.45 && precision >= 0.72) {
+          if (coverage >= 0.42 && precision >= 0.68) {
             var greatList = I18N.traceGreat;
             var gMsg = greatList[Math.floor(Math.random() * greatList.length)];
             var textGreat = gMsg[app.lang] || gMsg.bi;
@@ -2170,7 +2202,7 @@
             }
             el.traceScoreBanner.className = 'feedback-banner correct';
             el.traceScoreBanner.textContent = textGreat;
-          } else if (coverage >= 0.28 && precision >= 0.62) {
+          } else if (coverage >= 0.26 && precision >= 0.54) {
             var goodList = I18N.traceGood;
             var okMsg = goodList[Math.floor(Math.random() * goodList.length)];
             var textGood = okMsg[app.lang] || okMsg.bi;
@@ -2210,7 +2242,7 @@
 
         var prevPt = null;
         var lastMidPt = null;
-        var STROKE_WIDTH = 10;
+        var STROKE_WIDTH = 16;
         var activeTouchPointers = {};
         var drawingPointerId = null;
         var strokeBackup = null;
