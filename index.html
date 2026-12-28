@@ -764,8 +764,8 @@
       height: 12.5%;
     }
 
-    .chess-square.light { background: #ffffff; }
-    .chess-square.dark { background: #a6a6a6; }
+    .chess-square.light { background: #e8e8e8; }
+    .chess-square.dark { background: #9a9a9a; }
     .chess-square.legal-target { box-shadow: inset 0 0 0 4px #000000; }
     .chess-square.legal-target::after {
       content: '';
@@ -3398,7 +3398,11 @@
               '<path d="M9 14l4.5 13h13L31 14l-5.5 6-5.5-9-5.5 9L9 14z" fill="' + fill + '" ' + base + '/>' +
               '<rect x="10" y="30" width="20" height="4.5" rx="1.5" fill="' + fill + '" ' + base + '/>';
           } else if (kind === 'K') {
-            body = '<path d="M20 4.5v6.5M17 7.5h6" stroke="' + stroke + '" stroke-width="2.6" stroke-linecap="round"/>' +
+            var crossSvg = isWhite
+              ? '<path d="M20 4.5v6.5M17 7.5h6" stroke="#000000" stroke-width="2.6" stroke-linecap="round"/>'
+              : '<path d="M20 4.5v6.5M17 7.5h6" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round"/>' +
+                '<path d="M20 4.5v6.5M17 7.5h6" stroke="#111111" stroke-width="2.4" stroke-linecap="round"/>';
+            body = crossSvg +
               '<path d="M12.5 28L10 18c-1-3.5 2-6 5.5-5l4.5 3.5L24.5 13c3.5-1 6.5 1.5 5.5 5L27.5 28h-15z" fill="' + fill + '" ' + base + '/>' +
               '<path d="M20 16.5V28" stroke="' + stroke + '" stroke-width="1.8"/>' +
               '<rect x="10" y="30" width="20" height="4.5" rx="1.5" fill="' + fill + '" ' + base + '/>';
@@ -3560,7 +3564,6 @@
         var puzzleSelected = null;
         var puzzleSolved = false;
         var puzzleFeedback = '';
-        var puzzleRewarded = {};
         var learnBtn = document.getElementById('chess-learn-btn');
         var puzzleBtn = document.getElementById('chess-puzzle-btn');
         var learnView = document.getElementById('chess-learn-view');
@@ -3774,12 +3777,6 @@
               puzzleSolved = true;
               puzzleSelected = null;
               puzzleFeedback = 'Checkmate! The black king has no safe square.';
-              if (!puzzleRewarded[puzzleIndex]) {
-                awardStars(1);
-                puzzleRewarded[puzzleIndex] = true;
-                renderChrome();
-                puzzleFeedback += '  ★ +1';
-              }
             } else {
               puzzleSelected = null;
               puzzleFeedback = 'Not checkmate yet. Select a white piece and try another square.';
