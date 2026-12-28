@@ -678,7 +678,8 @@
     }
 
     .chess-piece-btn {
-      min-width: 48px;
+      min-width: 52px;
+      min-height: 52px;
       padding: 3px 8px;
       font-size: 26px;
       line-height: 1;
@@ -704,14 +705,19 @@
     }
 
     .chess-board {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      width: min(100%, 448px);
-      aspect-ratio: 1;
+      display: flex;
+      flex-wrap: wrap;
+      width: 448px;
+      max-width: 100%;
+      height: 448px;
       margin: 0 auto 10px;
       border: 3px solid #000000;
       background: #ffffff;
       touch-action: manipulation;
+    }
+
+    @media (max-width: 520px) {
+      .chess-board { height: calc(100vw - 54px); }
     }
 
     .chess-square {
@@ -725,12 +731,22 @@
       border-radius: 0;
       color: #000000;
       cursor: pointer;
-      aspect-ratio: 1;
+      width: 12.5%;
+      height: 12.5%;
     }
 
     .chess-square.light { background: #ffffff; }
     .chess-square.dark { background: #a6a6a6; }
-    .chess-square.legal-target { box-shadow: inset 0 0 0 4px #555555; }
+    .chess-square.legal-target { box-shadow: inset 0 0 0 4px #000000; }
+    .chess-square.legal-target::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      background: #000000;
+    }
     .chess-square.selected-square { box-shadow: inset 0 0 0 4px #000000; }
 
     .chess-piece {
@@ -743,7 +759,8 @@
 
     .chess-piece.white {
       color: #ffffff;
-      text-shadow: -1.5px -1.5px #000000, 1.5px -1.5px #000000, -1.5px 1.5px #000000, 1.5px 1.5px #000000, 0 0 2px #000000;
+      -webkit-text-stroke: 2px #000000;
+      text-shadow: -1.5px -1.5px #000000, 1.5px -1.5px #000000, -1.5px 1.5px #000000, 1.5px 1.5px #000000, 0 0 3px #000000;
     }
 
     .chess-piece.black { color: #000000; }
@@ -3347,6 +3364,7 @@
         var puzzleSelected = null;
         var puzzleSolved = false;
         var puzzleFeedback = '';
+        var puzzleRewarded = [false, false, false];
         var learnBtn = document.getElementById('chess-learn-btn');
         var puzzleBtn = document.getElementById('chess-puzzle-btn');
         var learnView = document.getElementById('chess-learn-view');
@@ -3381,12 +3399,34 @@
           return false;
         }
 
-        function legalMovesFrom(kind, from) {
+        function legalMovesFrom(kind, from, pieces, movingWhite) {
           var result = [];
           for (var y = 0; y < 8; y++) {
             for (var x = 0; x < 8; x++) {
               var target = { x: x, y: y };
-              if (legalLessonMove(kind, from, target)) result.push(target);
+              if (!legalLessonMove(kind, from, target)) continue;
+              var dx = target.x - from.x;
+              var dy = target.y - from.y;
+              var stepX = dx === 0 ? 0 : (dx > 0 ? 1 : -1);
+              var stepY = dy === 0 ? 0 : (dy > 0 ? 1 : -1);
+              var cx = from.x + stepX;
+              var cy = from.y + stepY;
+              var blocked = false;
+              var occupied = null;
+              while (cx !== target.x || cy !== target.y) {
+                for (var p = 0; p < pieces.length; p++) {
+                  if (pieces[p].x === cx && pieces[p].y === cy) { blocked = true; break; }
+                }
+                if (blocked) break;
+                cx += stepX;
+                cy += stepY;
+              }
+              if (blocked) continue;
+              for (var q = 0; q < pieces.length; q++) {
+                if (pieces[q].x === target.x && pieces[q].y === target.y) { occupied = pieces[q]; break; }
+              }
+              if (occupied && occupied.white === movingWhite) continue;
+              result.push(target);
             }
           }
           return result;
@@ -3417,8 +3457,9 @@
         function renderLesson() {
           heading.textContent = pieceNames[lessonPiece];
           instruction.textContent = rules[lessonPiece] + ' ' + lessonFeedback;
-          var targets = lessonSelected ? legalMovesFrom(lessonPiece, lessonPosition) : [];
-          boardMarkup(board, [{ kind: lessonPiece, white: true, x: lessonPosition.x, y: lessonPosition.y }], lessonSelected ? lessonPosition : null, targets, handleLessonClick);
+          var lessonPieces = [{ kind: lessonPiece, white: true, x: lessonPosition.x, y: lessonPosition.y }];
+          var targets = lessonSelected ? legalMovesFrom(lessonPiece, lessonPosition, lessonPieces, true) : [];
+          boardMarkup(board, lessonPieces, lessonSelected ? lessonPosition : null, targets, handleLessonClick);
           for (var i = 0; i < pieceButtons.length; i++) {
             pieceButtons[i].classList.toggle('active', pieceButtons[i].getAttribute('data-piece') === lessonPiece);
           }
@@ -3450,7 +3491,7 @@
           puzzleTitle.textContent = 'Checkmate ' + (puzzleIndex + 1) + ' / ' + puzzles.length;
           puzzlePrompt.textContent = puzzleSolved ? 'Checkmate! The black king has no safe square.' : puzzleFeedback;
           var selected = puzzleSelected ? puzzleSelected : null;
-          var targets = selected ? legalMovesFrom('Q', selected) : [];
+          var targets = selected ? legalMovesFrom('Q', selected, puzzlePieces, true) : [];
           boardMarkup(puzzleBoard, puzzlePieces, selected, targets, handlePuzzleClick);
         }
 
@@ -3487,6 +3528,13 @@
               }
               puzzleSolved = true;
               puzzleSelected = null;
+              puzzleFeedback = 'Checkmate! The black king has no safe square.';
+              if (!puzzleRewarded[puzzleIndex]) {
+                awardStars(1);
+                puzzleRewarded[puzzleIndex] = true;
+                renderChrome();
+                puzzleFeedback += '  ★ +1';
+              }
             } else {
               puzzleSelected = null;
               puzzleFeedback = 'Not checkmate yet. Select the queen and try another square.';
@@ -3532,6 +3580,7 @@
           document.getElementById('chess-puzzle-reset-btn').addEventListener('click', resetPuzzle);
           document.getElementById('chess-next-puzzle-btn').addEventListener('click', function () {
             puzzleIndex = (puzzleIndex + 1) % puzzles.length;
+            if (puzzleIndex === 0) puzzleRewarded = [false, false, false];
             resetPuzzle();
           });
           renderLesson();
