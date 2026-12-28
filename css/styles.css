@@ -1,0 +1,1149 @@
+/* =========================================================
+   E-Ink Safe Reset & Base Styles (No blur, no opacity fades)
+   ========================================================= */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #000000;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.35;
+  touch-action: manipulation;
+}
+
+/* Extra top padding keeps controls away from Kindle browser address bar */
+.app-shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 18px 16px 28px 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* =========================================================
+   Top Navigation & Utility Bar
+   ========================================================= */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid #000000;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.tab-btn {
+  min-height: 52px;
+  padding: 8px 14px;
+  margin-right: 6px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.star-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 6px 12px;
+  margin-right: 6px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #f2f2f2;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.refresh-btn {
+  min-height: 54px;
+  min-width: 64px;
+  padding: 8px 12px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.refresh-btn:active {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* =========================================================
+   Main Content Area
+   ========================================================= */
+.main-stage {
+  flex: 1;
+  min-height: calc(100vh - 88px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+#math-view {
+  min-height: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Equation Card */
+.equation-card {
+  width: 100%;
+  border: 4px solid #000000;
+  border-radius: 20px;
+  background: #ffffff;
+  padding: 12px 12px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.equation-text {
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.equation-sub {
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #222222;
+  min-height: 26px;
+}
+
+/* =========================================================
+   Apple Tray (Discrete 1-step transform, zero opacity fade)
+   ========================================================= */
+.apple-stage {
+  width: 100%;
+  border: 3px solid #000000;
+  border-radius: 20px;
+  background: #fafafa;
+  padding: 10px 8px;
+  margin-bottom: 10px;
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.apple-stage.pop-step {
+  transform: translateY(-5px);
+}
+
+.apple-groups {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.apple-group-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: 2px dashed #555555;
+  border-radius: 14px;
+  background: #ffffff;
+  margin: 4px;
+}
+
+.apple-group-box.single-group {
+  border-style: solid;
+  border-color: #cccccc;
+}
+
+.op-symbol {
+  font-size: 40px;
+  font-weight: 900;
+  margin: 0 8px;
+}
+
+.apple-btn {
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  margin: 4px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.apple-btn:active {
+  border-color: #000000;
+  background: #e8e8e8;
+}
+
+.apple-btn.pop-apple {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.apple-svg {
+  width: 62px;
+  height: 62px;
+  display: block;
+}
+
+.apple-groups.compact-apples .apple-btn {
+  width: 58px;
+  height: 58px;
+  margin: 2px;
+}
+
+.apple-groups.compact-apples .apple-svg {
+  width: 50px;
+  height: 50px;
+}
+
+.apple-groups.mini-apples .apple-btn {
+  width: 44px;
+  height: 44px;
+  margin: 2px;
+  padding: 2px;
+}
+
+.apple-groups.mini-apples .apple-svg {
+  width: 38px;
+  height: 38px;
+}
+
+.hint-pill {
+  margin-top: 6px;
+  padding: 3px 12px;
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* =========================================================
+   Feedback Banner & Answer Choices (>= 64px hit targets)
+   ========================================================= */
+.feedback-banner {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border: 3px solid #000000;
+  border-radius: 14px;
+  background: #ffffff;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feedback-banner.correct {
+  background: #000000;
+  color: #ffffff;
+}
+
+.choices-grid {
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.choice-btn {
+  min-width: 0;
+  min-height: 60px;
+  flex: 1 1 0;
+  max-width: none;
+  margin: 0;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 30px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.choice-btn:active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.choice-btn.wrong-used {
+  background: #e6e6e6;
+  color: #777777;
+  border-color: #888888;
+  text-decoration: line-through;
+}
+
+.next-btn {
+  width: 100%;
+  min-height: 76px;
+  margin-top: 6px;
+  border: 4px solid #000000;
+  border-radius: 18px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.next-btn:active {
+  background: #333333;
+}
+
+/* =========================================================
+   Phase 2: Tracing Module
+   ========================================================= */
+.tracing-card {
+  width: 100%;
+  border: 4px solid #000000;
+  border-radius: 20px;
+  padding: 16px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.coming-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background: #f2f2f2;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.trace-cats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.trace-cat-btn {
+  min-width: 82px;
+  min-height: 52px;
+  padding: 6px 12px;
+  margin: 4px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.trace-cat-btn.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.trace-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.trace-step-btn {
+  min-width: 64px;
+  min-height: 58px;
+  margin: 0 6px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 26px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.trace-step-btn:active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.trace-current-pill {
+  min-width: 110px;
+  min-height: 58px;
+  padding: 6px 14px;
+  margin: 0 4px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #f2f2f2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.trace-pick-btn {
+  min-width: 84px;
+  min-height: 58px;
+  padding: 6px 12px;
+  margin: 0 6px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.trace-pick-btn.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.trace-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 8px auto 14px auto;
+  max-width: 480px;
+}
+
+.trace-char-btn {
+  min-width: 54px;
+  min-height: 54px;
+  padding: 4px 10px;
+  margin: 4px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 22px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.trace-char-btn.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.trace-topics {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.trace-topic-btn {
+  min-height: 46px;
+  padding: 6px 12px;
+  margin: 3px;
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.trace-topic-btn.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.trace-canvas-wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto 14px auto;
+  border: 4px solid #000000;
+  border-radius: 16px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+#trace-canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+  touch-action: pinch-zoom;
+  background: #ffffff;
+}
+
+.trace-clear-btn {
+  display: block;
+  position: static;
+  width: 100%;
+  max-width: 560px;
+  min-height: 56px;
+  margin: 0 auto 10px auto;
+  padding: 10px 24px;
+  border: 3px solid #000000;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.trace-clear-btn:active {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* =========================================================
+   Phase 3: GBA Retro Racing Game, Word Builder & Chess
+   ========================================================= */
+.game-card {
+  width: 100%;
+  border: 4px solid #000000;
+  border-radius: 20px;
+  padding: 14px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.game-hud {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  justify-content: start;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.game-overview {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.game-info-column {
+  flex: 1;
+  min-width: 0;
+}
+
+.game-hud-pill {
+  padding: 4px 8px;
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background: #f2f2f2;
+}
+
+.game-hud-pill.leading {
+  background: #000000;
+  color: #ffffff;
+}
+
+.fruit-mark {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  margin-right: 3px;
+}
+
+.game-canvas-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto 12px auto;
+  border: 4px solid #000000;
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.game-map-wrap {
+  flex: 0 0 128px;
+  width: 128px;
+  margin: 0;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+#game-map-canvas {
+  display: block;
+  width: 100%;
+  height: 88px;
+  background: #ffffff;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+  background: #ffffff;
+}
+
+.word-builder-panel {
+  padding-top: 4px;
+}
+
+.chess-panel {
+  padding-top: 2px;
+  text-align: center;
+}
+
+.chess-mode-row,
+.chess-piece-row,
+.chess-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 auto 6px auto;
+}
+
+.chess-mode-btn,
+.chess-piece-btn,
+.chess-action-btn {
+  min-height: 40px;
+  padding: 5px 11px;
+  border: 2px solid #000000;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.chess-mode-btn.active,
+.chess-piece-btn.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.chess-piece-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  min-height: 44px;
+  padding: 4px;
+  line-height: 1;
+}
+
+.chess-piece-btn svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+}
+
+.chess-heading {
+  margin: 2px 0;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.chess-instruction {
+  min-height: 36px;
+  margin: 2px auto 6px;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.chess-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 0 auto 5px;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.chess-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+.chess-legend-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.chess-legend-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chess-board {
+  display: flex;
+  flex-wrap: wrap;
+  width: 320px;
+  max-width: 100%;
+  height: 320px;
+  margin: 0 auto 8px;
+  border: 3px solid #000000;
+  background: #ffffff;
+  touch-action: manipulation;
+}
+
+@media (max-width: 380px) {
+  .chess-board {
+    width: calc(100vw - 54px);
+    height: calc(100vw - 54px);
+  }
+}
+
+.chess-square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #000000;
+  cursor: pointer;
+  width: 12.5%;
+  height: 12.5%;
+}
+
+.chess-square.light { background: #e8e8e8; }
+.chess-square.dark { background: #9a9a9a; }
+.chess-square.legal-target { box-shadow: inset 0 0 0 4px #000000; }
+.chess-square.legal-target::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #000000;
+}
+.chess-square.selected-square { box-shadow: inset 0 0 0 4px #000000; }
+
+.chess-piece {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 86%;
+  height: 86%;
+  pointer-events: none;
+}
+
+.chess-piece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chess-coordinate {
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  color: #555555;
+  font-size: clamp(8px, 2vw, 11px);
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.chess-action-btn {
+  min-height: 46px;
+  font-size: 16px;
+}
+
+.word-level-select {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 10px auto;
+}
+
+.word-level-btn {
+  flex: 1 1 0;
+  max-width: 180px;
+  min-height: 58px;
+  padding: 5px 8px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 17px;
+  line-height: 1.15;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.word-level-btn span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.word-level-btn.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.word-card {
+  width: 100%;
+  min-height: 148px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 3px solid #000000;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.word-picture {
+  margin: 0 0 4px 0;
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+.word-picture img {
+  display: block;
+  width: 112px;
+  height: 100px;
+  margin: 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.word-clue {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.word-progress {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.word-answer {
+  min-height: 58px;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 5px;
+}
+
+.word-letters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.word-letter-btn {
+  flex: 0 0 58px;
+  min-height: 58px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 28px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.word-letter-btn:disabled {
+  background: #e6e6e6;
+  color: #777777;
+  border-color: #999999;
+}
+
+.word-feedback {
+  min-height: 42px;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.word-next-btn {
+  min-height: 58px;
+  padding: 8px 18px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.word-next-btn:disabled {
+  background: #e6e6e6;
+  color: #777777;
+  border-color: #999999;
+  cursor: default;
+}
+
+.word-controls {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.word-controls .word-next-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 6px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.word-controls .word-control-icon {
+  margin-right: 3px;
+  font-size: 19px;
+}
+
+.game-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.steer-btn {
+  flex: 1;
+  min-height: 78px;
+  margin: 0 5px;
+  border: 4px solid #000000;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 24px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.steer-btn:active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.game-start-btn {
+  min-width: 130px;
+  min-height: 78px;
+  padding: 8px 14px;
+  margin: 0 5px;
+  border: 4px solid #000000;
+  border-radius: 16px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* =========================================================
+   Footer & Parent Settings (Double-tap or Long-press)
+   ========================================================= */
+.footer-bar {
+  margin-top: 44px;
+  padding-top: 14px;
+  border-top: 2px solid #cccccc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.parent-trigger {
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 2px solid #000000;
+  border-radius: 10px;
+  background: #f5f5f5;
+  color: #000000;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.parent-hint {
+  font-size: 14px;
+  font-weight: 700;
+  color: #333333;
+  margin-left: 8px;
+}
+
+/* Parent Modal */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  z-index: 900;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+
+.modal-card {
+  max-width: 560px;
+  margin: 0 auto;
+  border: 4px solid #000000;
+  border-radius: 20px;
+  padding: 20px;
+  background: #ffffff;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid #000000;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-title {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 0;
+}
+
+.close-btn {
+  min-width: 64px;
+  min-height: 52px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.setting-row {
+  margin-bottom: 18px;
+}
+
+.setting-label {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.seg-group {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.seg-btn {
+  min-height: 56px;
+  min-width: 88px;
+  padding: 8px 14px;
+  margin: 4px 8px 4px 0;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.danger-btn {
+  min-height: 56px;
+  padding: 8px 18px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #f2f2f2;
+  color: #000000;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Fullscreen E-Ink Ghosting Flash Overlay */
+.eink-flash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  display: none;
+}
+
+.eink-flash.black {
+  display: block;
+  background: #000000;
+}
+
+.eink-flash.white {
+  display: block;
+  background: #ffffff;
+}

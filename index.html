@@ -642,7 +642,7 @@
     }
 
     .chess-panel {
-      padding-top: 8px;
+      padding-top: 2px;
       text-align: center;
     }
 
@@ -653,15 +653,15 @@
       justify-content: center;
       align-items: center;
       flex-wrap: wrap;
-      gap: 7px;
-      margin: 0 auto 10px auto;
+      gap: 6px;
+      margin: 0 auto 6px auto;
     }
 
     .chess-mode-btn,
     .chess-piece-btn,
     .chess-action-btn {
-      min-height: 42px;
-      padding: 7px 12px;
+      min-height: 40px;
+      padding: 5px 11px;
       border: 2px solid #000000;
       border-radius: 10px;
       background: #ffffff;
@@ -681,39 +681,39 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 52px;
-      min-height: 52px;
-      padding: 6px;
+      min-width: 46px;
+      min-height: 44px;
+      padding: 4px;
       line-height: 1;
     }
 
     .chess-piece-btn svg {
       display: block;
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       pointer-events: none;
     }
 
     .chess-heading {
-      margin: 5px 0 3px;
-      font-size: 22px;
+      margin: 2px 0;
+      font-size: 19px;
       font-weight: 900;
     }
 
     .chess-instruction {
-      min-height: 48px;
-      margin: 4px auto 10px;
-      font-size: 17px;
+      min-height: 36px;
+      margin: 2px auto 6px;
+      font-size: 15px;
       font-weight: 750;
-      line-height: 1.35;
+      line-height: 1.25;
     }
 
     .chess-legend {
       display: flex;
       justify-content: center;
-      gap: 18px;
-      margin: 0 auto 8px;
-      font-size: 15px;
+      gap: 16px;
+      margin: 0 auto 5px;
+      font-size: 14px;
       font-weight: 850;
     }
 
@@ -723,8 +723,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
     }
 
     .chess-legend-mark svg {
@@ -736,17 +736,20 @@
     .chess-board {
       display: flex;
       flex-wrap: wrap;
-      width: 448px;
+      width: 320px;
       max-width: 100%;
-      height: 448px;
-      margin: 0 auto 10px;
+      height: 320px;
+      margin: 0 auto 8px;
       border: 3px solid #000000;
       background: #ffffff;
       touch-action: manipulation;
     }
 
-    @media (max-width: 520px) {
-      .chess-board { height: calc(100vw - 54px); }
+    @media (max-width: 380px) {
+      .chess-board {
+        width: calc(100vw - 54px);
+        height: calc(100vw - 54px);
+      }
     }
 
     .chess-square {
