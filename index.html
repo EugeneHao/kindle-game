@@ -641,6 +641,129 @@
       padding-top: 4px;
     }
 
+    .chess-panel {
+      padding-top: 8px;
+      text-align: center;
+    }
+
+    .chess-mode-row,
+    .chess-piece-row,
+    .chess-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 0 auto 10px auto;
+    }
+
+    .chess-mode-btn,
+    .chess-piece-btn,
+    .chess-action-btn {
+      min-height: 42px;
+      padding: 7px 12px;
+      border: 2px solid #000000;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chess-mode-btn.active,
+    .chess-piece-btn.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .chess-piece-btn {
+      min-width: 48px;
+      padding: 3px 8px;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .chess-piece-btn.active .chess-black-piece {
+      color: #ffffff;
+      text-shadow: -1px -1px #000, 1px -1px #000, -1px 1px #000, 1px 1px #000;
+    }
+
+    .chess-heading {
+      margin: 5px 0 3px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .chess-instruction {
+      min-height: 48px;
+      margin: 4px auto 10px;
+      font-size: 17px;
+      font-weight: 750;
+      line-height: 1.35;
+    }
+
+    .chess-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: min(100%, 448px);
+      aspect-ratio: 1;
+      margin: 0 auto 10px;
+      border: 3px solid #000000;
+      background: #ffffff;
+      touch-action: manipulation;
+    }
+
+    .chess-square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      color: #000000;
+      cursor: pointer;
+      aspect-ratio: 1;
+    }
+
+    .chess-square.light { background: #ffffff; }
+    .chess-square.dark { background: #a6a6a6; }
+    .chess-square.legal-target { box-shadow: inset 0 0 0 4px #555555; }
+    .chess-square.selected-square { box-shadow: inset 0 0 0 4px #000000; }
+
+    .chess-piece {
+      display: block;
+      font-family: "Arial Unicode MS", "DejaVu Sans", "Noto Sans Symbols 2", serif;
+      font-size: clamp(28px, 8vw, 48px);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .chess-piece.white {
+      color: #ffffff;
+      text-shadow: -1.5px -1.5px #000000, 1.5px -1.5px #000000, -1.5px 1.5px #000000, 1.5px 1.5px #000000, 0 0 2px #000000;
+    }
+
+    .chess-piece.black { color: #000000; }
+
+    .chess-coordinate {
+      position: absolute;
+      left: 2px;
+      top: 1px;
+      color: #555555;
+      font-size: clamp(8px, 2vw, 11px);
+      font-weight: 800;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .chess-action-btn {
+      min-height: 46px;
+      font-size: 16px;
+    }
+
     .word-level-select {
       display: flex;
       justify-content: center;
@@ -1063,6 +1186,7 @@
             <div class="trace-cats" style="margin-bottom:0;">
               <button id="game-racer-tab" class="trace-cat-btn active" type="button">Racer (5★)</button>
               <button id="game-words-tab" class="trace-cat-btn" type="button">Word Builder</button>
+              <button id="game-chess-tab" class="trace-cat-btn" type="button">Chess</button>
             </div>
             <div id="game-racer-hud" class="game-hud">
               <div id="game-lap-pill" class="game-hud-pill">LAP: 1/3</div>
@@ -1103,6 +1227,37 @@
             <button id="word-random-btn" class="word-next-btn" type="button"><span class="word-control-icon" aria-hidden="true">⚄</span>Random</button>
             <button id="word-next-btn" class="word-next-btn hidden" type="button"><span class="word-control-icon" aria-hidden="true">→</span>Next</button>
             <button id="word-show-answer-btn" class="word-next-btn hidden" type="button"><span class="word-control-icon" aria-hidden="true">✓</span>Show</button>
+          </div>
+        </div>
+        <div id="chess-panel" class="chess-panel hidden">
+          <div class="chess-mode-row" aria-label="Chess activity">
+            <button id="chess-learn-btn" class="chess-mode-btn active" type="button">Piece Moves</button>
+            <button id="chess-puzzle-btn" class="chess-mode-btn" type="button">Checkmate</button>
+          </div>
+          <div id="chess-learn-view">
+            <div class="chess-piece-row" aria-label="Choose a chess piece">
+              <button class="chess-piece-btn active" data-piece="P" type="button" aria-label="Pawn">♙</button>
+              <button class="chess-piece-btn" data-piece="N" type="button" aria-label="Knight">♘</button>
+              <button class="chess-piece-btn" data-piece="B" type="button" aria-label="Bishop">♗</button>
+              <button class="chess-piece-btn" data-piece="R" type="button" aria-label="Rook">♖</button>
+              <button class="chess-piece-btn" data-piece="Q" type="button" aria-label="Queen">♕</button>
+              <button class="chess-piece-btn" data-piece="K" type="button" aria-label="King">♔</button>
+            </div>
+            <h2 id="chess-heading" class="chess-heading">Pawn</h2>
+            <p id="chess-instruction" class="chess-instruction"></p>
+            <div id="chess-board" class="chess-board" role="grid" aria-label="Chess board"></div>
+            <div class="chess-actions">
+              <button id="chess-reset-btn" class="chess-action-btn" type="button">Reset piece</button>
+            </div>
+          </div>
+          <div id="chess-puzzle-view" class="hidden">
+            <h2 id="chess-puzzle-title" class="chess-heading"></h2>
+            <p id="chess-puzzle-prompt" class="chess-instruction"></p>
+            <div id="chess-puzzle-board" class="chess-board" role="grid" aria-label="Checkmate puzzle board"></div>
+            <div class="chess-actions">
+              <button id="chess-puzzle-reset-btn" class="chess-action-btn" type="button">Reset</button>
+              <button id="chess-next-puzzle-btn" class="chess-action-btn" type="button">Next puzzle</button>
+            </div>
           </div>
         </div>
       </section>
@@ -2640,6 +2795,7 @@
           mapCtx.stroke();
           mapCtx.fillStyle = '#000000';
           mapCtx.font = 'bold 9px sans-serif';
+          mapCtx.fillText('TRACK MAP', 6, 12);
           mapCtx.fillText('FINISH', 90, 15);
 
           function dotPos(dist) {
@@ -3020,13 +3176,13 @@
           targetCurve = 0;
           if (tickCount % 3 === 0) sceneryOffset = (sceneryOffset + 4) % 700;
 
-          /* Steady, kid-friendly speed */
-          var pSpeed = 1.65;
+          /* Steady, brisk kid-friendly speed */
+          var pSpeed = 2.25;
           if (stunTicks > 0) {
-            pSpeed = 0.85;
+            pSpeed = 1.0;
             stunTicks--;
           } else if (boostTicks > 0) {
-            pSpeed = 2.2;
+            pSpeed = 3.0;
             boostTicks--;
           }
           playerDist += pSpeed;
@@ -3036,8 +3192,8 @@
             rivals[j].dist += rivals[j].speed;
           }
 
-          /* Advance obstacles and fruit slowly */
-          var speedStep = stunTicks > 0 ? 0.045 : 0.068;
+          /* Advance obstacles and fruit */
+          var speedStep = stunTicks > 0 ? 0.055 : 0.095;
           var nextItems = [];
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
@@ -3084,8 +3240,7 @@
 
         function startLoop() {
           if (loopTimer) clearInterval(loopTimer);
-          /* Lower update cadence to reduce visible e-ink flashing. */
-          loopTimer = setInterval(step, 350);
+          loopTimer = setInterval(step, 200);
         }
 
         function stopLoop() {
@@ -3162,6 +3317,230 @@
       /* =========================================================
          9. Word Builder: tap shuffled letters to spell common nouns
          ========================================================= */
+      var ChessModule = (function () {
+        var symbols = {
+          P: { white: '♙', black: '♟' }, N: { white: '♘', black: '♞' },
+          B: { white: '♗', black: '♝' }, R: { white: '♖', black: '♜' },
+          Q: { white: '♕', black: '♛' }, K: { white: '♔', black: '♚' }
+        };
+        var pieceNames = { P: 'Pawn', N: 'Knight', B: 'Bishop', R: 'Rook', Q: 'Queen', K: 'King' };
+        var rules = {
+          P: 'Moves forward 1 square (or 2 from its start). Captures diagonally.',
+          N: 'Moves in an L: 2 squares one way, then 1 sideways. It can jump.',
+          B: 'Slides diagonally any distance. It cannot jump over pieces.',
+          R: 'Slides straight any distance. It cannot jump over pieces.',
+          Q: 'Slides straight or diagonally any distance. It cannot jump.',
+          K: 'Moves 1 square in any direction. Keep your king safe.'
+        };
+        var starts = { P: { x: 4, y: 6 }, N: { x: 3, y: 4 }, B: { x: 3, y: 4 }, R: { x: 3, y: 4 }, Q: { x: 3, y: 4 }, K: { x: 3, y: 4 } };
+        var puzzles = [
+          { pieces: [{ kind: 'K', white: true, x: 5, y: 2 }, { kind: 'Q', white: true, x: 6, y: 2 }, { kind: 'K', white: false, x: 7, y: 0 }], from: { x: 6, y: 2 }, to: { x: 6, y: 1 } },
+          { pieces: [{ kind: 'K', white: true, x: 5, y: 2 }, { kind: 'Q', white: true, x: 5, y: 1 }, { kind: 'K', white: false, x: 7, y: 0 }], from: { x: 5, y: 1 }, to: { x: 6, y: 1 } },
+          { pieces: [{ kind: 'K', white: true, x: 2, y: 5 }, { kind: 'Q', white: true, x: 1, y: 5 }, { kind: 'K', white: false, x: 0, y: 7 }], from: { x: 1, y: 5 }, to: { x: 1, y: 6 } }
+        ];
+        var lessonPiece = 'P';
+        var lessonPosition = { x: 4, y: 6 };
+        var lessonSelected = false;
+        var lessonFeedback = 'Tap the pawn, then tap a highlighted square.';
+        var puzzleIndex = 0;
+        var puzzlePieces = [];
+        var puzzleSelected = null;
+        var puzzleSolved = false;
+        var puzzleFeedback = '';
+        var learnBtn = document.getElementById('chess-learn-btn');
+        var puzzleBtn = document.getElementById('chess-puzzle-btn');
+        var learnView = document.getElementById('chess-learn-view');
+        var puzzleView = document.getElementById('chess-puzzle-view');
+        var board = document.getElementById('chess-board');
+        var puzzleBoard = document.getElementById('chess-puzzle-board');
+        var heading = document.getElementById('chess-heading');
+        var instruction = document.getElementById('chess-instruction');
+        var puzzleTitle = document.getElementById('chess-puzzle-title');
+        var puzzlePrompt = document.getElementById('chess-puzzle-prompt');
+        var pieceButtons = document.querySelectorAll('.chess-piece-btn');
+
+        function sameSquare(a, b) { return a && b && a.x === b.x && a.y === b.y; }
+
+        function findBoardSquare(target) {
+          while (target && target !== board && target !== puzzleBoard && !(target.classList && target.classList.contains('chess-square'))) target = target.parentNode;
+          return target && target.classList && target.classList.contains('chess-square') ? target : null;
+        }
+
+        function legalLessonMove(kind, from, to) {
+          var dx = to.x - from.x;
+          var dy = to.y - from.y;
+          var ax = Math.abs(dx);
+          var ay = Math.abs(dy);
+          if (!dx && !dy) return false;
+          if (kind === 'P') return dx === 0 && (dy === -1 || (from.y === 6 && dy === -2));
+          if (kind === 'N') return (ax === 1 && ay === 2) || (ax === 2 && ay === 1);
+          if (kind === 'B') return ax === ay;
+          if (kind === 'R') return dx === 0 || dy === 0;
+          if (kind === 'Q') return dx === 0 || dy === 0 || ax === ay;
+          if (kind === 'K') return ax <= 1 && ay <= 1;
+          return false;
+        }
+
+        function legalMovesFrom(kind, from) {
+          var result = [];
+          for (var y = 0; y < 8; y++) {
+            for (var x = 0; x < 8; x++) {
+              var target = { x: x, y: y };
+              if (legalLessonMove(kind, from, target)) result.push(target);
+            }
+          }
+          return result;
+        }
+
+        function boardMarkup(container, pieces, selected, highlights, onClick) {
+          var cells = '';
+          for (var y = 0; y < 8; y++) {
+            for (var x = 0; x < 8; x++) {
+              var found = null;
+              for (var p = 0; p < pieces.length; p++) {
+                if (pieces[p].x === x && pieces[p].y === y) { found = pieces[p]; break; }
+              }
+              var isSelected = sameSquare(selected, { x: x, y: y });
+              var isLegal = highlights.some(function (move) { return move.x === x && move.y === y; });
+              var squareName = String.fromCharCode(97 + x) + (8 - y);
+              cells += '<button class="chess-square ' + (((x + y) % 2) ? 'dark' : 'light') +
+                (isSelected ? ' selected-square' : '') + (isLegal ? ' legal-target' : '') + '" type="button" role="gridcell" data-x="' + x + '" data-y="' + y + '" aria-label="' + squareName + (found ? ' ' + pieceNames[found.kind] : '') + '">';
+              if (x === 0 || y === 7) cells += '<span class="chess-coordinate">' + (y === 7 ? String.fromCharCode(97 + x) : '') + (x === 0 ? (8 - y) : '') + '</span>';
+              if (found) cells += '<span class="chess-piece ' + (found.white ? 'white' : 'black') + '">' + symbols[found.kind][found.white ? 'white' : 'black'] + '</span>';
+              cells += '</button>';
+            }
+          }
+          container.innerHTML = cells;
+          container.onclick = onClick;
+        }
+
+        function renderLesson() {
+          heading.textContent = pieceNames[lessonPiece];
+          instruction.textContent = rules[lessonPiece] + ' ' + lessonFeedback;
+          var targets = lessonSelected ? legalMovesFrom(lessonPiece, lessonPosition) : [];
+          boardMarkup(board, [{ kind: lessonPiece, white: true, x: lessonPosition.x, y: lessonPosition.y }], lessonSelected ? lessonPosition : null, targets, handleLessonClick);
+          for (var i = 0; i < pieceButtons.length; i++) {
+            pieceButtons[i].classList.toggle('active', pieceButtons[i].getAttribute('data-piece') === lessonPiece);
+          }
+        }
+
+        function handleLessonClick(event) {
+          var square = findBoardSquare(event.target);
+          if (!square) return;
+          var x = parseInt(square.getAttribute('data-x'), 10);
+          var y = parseInt(square.getAttribute('data-y'), 10);
+          if (x === lessonPosition.x && y === lessonPosition.y) {
+            lessonSelected = true;
+            lessonFeedback = 'Now choose a legal destination.';
+          } else if (lessonSelected && legalLessonMove(lessonPiece, lessonPosition, { x: x, y: y })) {
+            lessonPosition = { x: x, y: y };
+            lessonSelected = false;
+            lessonFeedback = 'Good move! Tap your piece to try another move.';
+          } else {
+            lessonSelected = false;
+            lessonFeedback = 'Tap your piece, then choose a highlighted square.';
+          }
+          renderLesson();
+        }
+
+        function currentPuzzle() { return puzzles[puzzleIndex]; }
+
+        function renderPuzzle() {
+          var puzzle = currentPuzzle();
+          puzzleTitle.textContent = 'Checkmate ' + (puzzleIndex + 1) + ' / ' + puzzles.length;
+          puzzlePrompt.textContent = puzzleSolved ? 'Checkmate! The black king has no safe square.' : puzzleFeedback;
+          var selected = puzzleSelected ? puzzleSelected : null;
+          var targets = selected ? legalMovesFrom('Q', selected) : [];
+          boardMarkup(puzzleBoard, puzzlePieces, selected, targets, handlePuzzleClick);
+        }
+
+        function resetPuzzle() {
+          var puzzle = currentPuzzle();
+          puzzlePieces = puzzle.pieces.map(function (piece) { return { kind: piece.kind, white: piece.white, x: piece.x, y: piece.y }; });
+          puzzleSelected = null;
+          puzzleSolved = false;
+          puzzleFeedback = 'White to move. Move the queen to checkmate the black king.';
+          renderPuzzle();
+        }
+
+        function handlePuzzleClick(event) {
+          if (puzzleSolved) return;
+          var square = findBoardSquare(event.target);
+          if (!square) return;
+          var x = parseInt(square.getAttribute('data-x'), 10);
+          var y = parseInt(square.getAttribute('data-y'), 10);
+          var piece = null;
+          for (var i = 0; i < puzzlePieces.length; i++) {
+            if (puzzlePieces[i].x === x && puzzlePieces[i].y === y) piece = puzzlePieces[i];
+          }
+          if (piece && piece.white && piece.kind === 'Q') {
+            puzzleSelected = { x: x, y: y };
+            puzzleFeedback = 'Now tap the square where the queen gives checkmate.';
+          } else if (puzzleSelected) {
+            var answer = currentPuzzle();
+            if (sameSquare(puzzleSelected, answer.from) && sameSquare({ x: x, y: y }, answer.to)) {
+              for (var j = 0; j < puzzlePieces.length; j++) {
+                if (puzzlePieces[j].kind === 'Q' && puzzlePieces[j].white) {
+                  puzzlePieces[j].x = x;
+                  puzzlePieces[j].y = y;
+                }
+              }
+              puzzleSolved = true;
+              puzzleSelected = null;
+            } else {
+              puzzleSelected = null;
+              puzzleFeedback = 'Not checkmate yet. Select the queen and try another square.';
+            }
+          } else {
+            puzzleFeedback = 'Select the white queen first.';
+          }
+          renderPuzzle();
+        }
+
+        function show() { renderLesson(); renderPuzzle(); }
+
+        function init() {
+          for (var i = 0; i < pieceButtons.length; i++) {
+            pieceButtons[i].addEventListener('click', function (event) {
+              lessonPiece = event.currentTarget.getAttribute('data-piece');
+              lessonPosition = { x: starts[lessonPiece].x, y: starts[lessonPiece].y };
+              lessonSelected = false;
+              lessonFeedback = 'Tap your piece, then tap a highlighted square.';
+              renderLesson();
+            });
+          }
+          document.getElementById('chess-reset-btn').addEventListener('click', function () {
+            lessonPosition = { x: starts[lessonPiece].x, y: starts[lessonPiece].y };
+            lessonSelected = false;
+            lessonFeedback = 'Tap your piece, then tap a highlighted square.';
+            renderLesson();
+          });
+          learnBtn.addEventListener('click', function () {
+            learnBtn.classList.add('active');
+            puzzleBtn.classList.remove('active');
+            learnView.classList.remove('hidden');
+            puzzleView.classList.add('hidden');
+            renderLesson();
+          });
+          puzzleBtn.addEventListener('click', function () {
+            learnBtn.classList.remove('active');
+            puzzleBtn.classList.add('active');
+            learnView.classList.add('hidden');
+            puzzleView.classList.remove('hidden');
+            resetPuzzle();
+          });
+          document.getElementById('chess-puzzle-reset-btn').addEventListener('click', resetPuzzle);
+          document.getElementById('chess-next-puzzle-btn').addEventListener('click', function () {
+            puzzleIndex = (puzzleIndex + 1) % puzzles.length;
+            resetPuzzle();
+          });
+          renderLesson();
+          resetPuzzle();
+        }
+
+        return { init: init, show: show };
+      })();
+
       var WordBuilderModule = (function () {
         var words = [
           { word: 'DOG', clue: '小狗', icon: '🐶' },
@@ -3268,10 +3647,12 @@
 
         var racerTab = document.getElementById('game-racer-tab');
         var wordsTab = document.getElementById('game-words-tab');
+        var chessTab = document.getElementById('game-chess-tab');
         var racerPanel = document.getElementById('racer-game-panel');
         var racerHud = document.getElementById('game-racer-hud');
         var mapWrap = document.getElementById('game-map-wrap');
         var panel = document.getElementById('word-builder-panel');
+        var chessPanel = document.getElementById('chess-panel');
         var levelSelect = document.getElementById('word-level-select');
         var picture = document.getElementById('word-picture');
         var clue = document.getElementById('word-clue');
@@ -3405,14 +3786,18 @@
 
         function setMode(mode) {
           var showWords = mode === 'words';
-          if (showWords) GameModule.pause();
-          racerTab.classList.toggle('active', !showWords);
+          var showChess = mode === 'chess';
+          if (showWords || showChess) GameModule.pause();
+          racerTab.classList.toggle('active', !showWords && !showChess);
           wordsTab.classList.toggle('active', showWords);
-          racerPanel.classList.toggle('hidden', showWords);
-          racerHud.classList.toggle('hidden', showWords);
-          mapWrap.classList.toggle('hidden', showWords);
+          chessTab.classList.toggle('active', showChess);
+          racerPanel.classList.toggle('hidden', showWords || showChess);
+          racerHud.classList.toggle('hidden', showWords || showChess);
+          mapWrap.classList.toggle('hidden', showWords || showChess);
           panel.classList.toggle('hidden', !showWords);
-          if (showWords) draw();
+          chessPanel.classList.toggle('hidden', !showChess);
+          if (showChess) ChessModule.show();
+          else if (showWords) draw();
           else GameModule.refresh();
         }
 
@@ -3463,6 +3848,7 @@
           randomBtn.addEventListener('click', randomCard);
           racerTab.addEventListener('click', function () { setMode('racer'); });
           wordsTab.addEventListener('click', function () { setMode('words'); });
+          chessTab.addEventListener('click', function () { setMode('chess'); });
         }
 
         return { init: init };
@@ -3611,6 +3997,7 @@
       renderMathView();
       TracingModule.init();
       GameModule.init();
+      ChessModule.init();
       WordBuilderModule.init();
     })();
   </script>
