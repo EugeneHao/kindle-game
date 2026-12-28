@@ -4088,8 +4088,14 @@
       renderMathView();
       TracingModule.init();
       GameModule.init();
-      ChessModule.init();
       WordBuilderModule.init();
+      try {
+        ChessModule.init();
+      } catch (chessInitError) {
+        var chessInstruction = document.getElementById('chess-instruction');
+        if (chessInstruction) chessInstruction.textContent = 'Chess could not start: ' + chessInitError.message;
+        if (window.console && window.console.error) window.console.error('Chess initialization failed', chessInitError);
+      }
     })();
   </script>
 </body>
