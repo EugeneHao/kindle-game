@@ -704,6 +704,33 @@
       line-height: 1.35;
     }
 
+    .chess-legend {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 0 auto 8px;
+      font-size: 15px;
+      font-weight: 850;
+    }
+
+    .chess-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+    .chess-legend-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 25px;
+      height: 25px;
+      border: 2px solid #000000;
+      border-radius: 50%;
+      font-family: "Arial Unicode MS", "DejaVu Sans", serif;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .chess-legend-mark.white { background: #ffffff; color: #000000; }
+    .chess-legend-mark.black { background: #000000; color: #ffffff; }
+
     .chess-board {
       display: flex;
       flex-wrap: wrap;
@@ -751,19 +778,28 @@
 
     .chess-piece {
       display: block;
+      width: 82%;
+      height: 82%;
+      border: 2px solid #000000;
+      border-radius: 50%;
+      text-align: center;
       font-family: "Arial Unicode MS", "DejaVu Sans", "Noto Sans Symbols 2", serif;
-      font-size: clamp(28px, 8vw, 48px);
-      line-height: 1;
+      font-size: clamp(22px, 6.6vw, 40px);
+      line-height: 1.15;
       pointer-events: none;
     }
 
     .chess-piece.white {
-      color: #ffffff;
-      -webkit-text-stroke: 2px #000000;
-      text-shadow: -1.5px -1.5px #000000, 1.5px -1.5px #000000, -1.5px 1.5px #000000, 1.5px 1.5px #000000, 0 0 3px #000000;
+      background: #ffffff;
+      color: #000000;
     }
 
-    .chess-piece.black { color: #000000; }
+    .chess-piece.black {
+      border-color: #000000;
+      background: #000000;
+      color: #ffffff;
+      -webkit-text-stroke: 1px #ffffff;
+    }
 
     .chess-coordinate {
       position: absolute;
@@ -1270,6 +1306,10 @@
           <div id="chess-puzzle-view" class="hidden">
             <h2 id="chess-puzzle-title" class="chess-heading"></h2>
             <p id="chess-puzzle-prompt" class="chess-instruction"></p>
+            <div class="chess-legend" aria-label="Piece colors">
+              <span class="chess-legend-item"><span class="chess-legend-mark white" aria-hidden="true">♔</span>YOU · WHITE</span>
+              <span class="chess-legend-item"><span class="chess-legend-mark black" aria-hidden="true">♚</span>OPPONENT · BLACK</span>
+            </div>
             <div id="chess-puzzle-board" class="chess-board" role="grid" aria-label="Checkmate puzzle board"></div>
             <div class="chess-actions">
               <button id="chess-puzzle-reset-btn" class="chess-action-btn" type="button">Reset</button>
@@ -3357,8 +3397,8 @@
         ];
         var lessonPiece = 'P';
         var lessonPosition = { x: 4, y: 6 };
-        var lessonSelected = false;
-        var lessonFeedback = 'Tap the pawn, then tap a highlighted square.';
+        var lessonSelected = true;
+        var lessonFeedback = 'Tap a highlighted square to move.';
         var puzzleIndex = 0;
         var puzzlePieces = [];
         var puzzleSelected = null;
@@ -3375,7 +3415,7 @@
         var instruction = document.getElementById('chess-instruction');
         var puzzleTitle = document.getElementById('chess-puzzle-title');
         var puzzlePrompt = document.getElementById('chess-puzzle-prompt');
-        var pieceButtons = document.querySelectorAll('.chess-piece-btn');
+        var pieceRow = document.querySelector('.chess-piece-row');
 
         function sameSquare(a, b) { return a && b && a.x === b.x && a.y === b.y; }
 
@@ -3472,14 +3512,14 @@
           var y = parseInt(square.getAttribute('data-y'), 10);
           if (x === lessonPosition.x && y === lessonPosition.y) {
             lessonSelected = true;
-            lessonFeedback = 'Now choose a legal destination.';
+            lessonFeedback = 'Tap a highlighted square to move.';
           } else if (lessonSelected && legalLessonMove(lessonPiece, lessonPosition, { x: x, y: y })) {
             lessonPosition = { x: x, y: y };
-            lessonSelected = false;
-            lessonFeedback = 'Good move! Tap your piece to try another move.';
+            lessonSelected = true;
+            lessonFeedback = 'Good move! Tap another highlighted square.';
           } else {
-            lessonSelected = false;
-            lessonFeedback = 'Tap your piece, then choose a highlighted square.';
+            lessonSelected = true;
+            lessonFeedback = 'Tap one of the highlighted squares.';
           }
           renderLesson();
         }
@@ -3548,19 +3588,20 @@
         function show() { renderLesson(); renderPuzzle(); }
 
         function init() {
-          for (var i = 0; i < pieceButtons.length; i++) {
-            pieceButtons[i].addEventListener('click', function (event) {
-              lessonPiece = event.currentTarget.getAttribute('data-piece');
-              lessonPosition = { x: starts[lessonPiece].x, y: starts[lessonPiece].y };
-              lessonSelected = false;
-              lessonFeedback = 'Tap your piece, then tap a highlighted square.';
-              renderLesson();
-            });
-          }
+          pieceRow.onclick = function (event) {
+            var button = event.target;
+            while (button && button !== pieceRow && !(button.getAttribute && button.getAttribute('data-piece'))) button = button.parentNode;
+            if (!button || button === pieceRow) return;
+            lessonPiece = button.getAttribute('data-piece');
+            lessonPosition = { x: starts[lessonPiece].x, y: starts[lessonPiece].y };
+            lessonSelected = true;
+            lessonFeedback = 'Tap a highlighted square to move.';
+            renderLesson();
+          };
           document.getElementById('chess-reset-btn').addEventListener('click', function () {
             lessonPosition = { x: starts[lessonPiece].x, y: starts[lessonPiece].y };
-            lessonSelected = false;
-            lessonFeedback = 'Tap your piece, then tap a highlighted square.';
+            lessonSelected = true;
+            lessonFeedback = 'Tap a highlighted square to move.';
             renderLesson();
           });
           learnBtn.addEventListener('click', function () {
