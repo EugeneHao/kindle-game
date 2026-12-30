@@ -42,7 +42,8 @@
         stars: 0,
         beans: 0,
         lastBeanDate: '',
-        bestScore: 0
+        bestScore: 0,
+        testMode: false
       };
       var raw = null;
       try {
@@ -63,7 +64,8 @@
           stars: typeof parsed.stars === 'number' && parsed.stars >= 0 ? Math.floor(parsed.stars) : 0,
           beans: typeof parsed.beans === 'number' && parsed.beans >= 0 ? Math.floor(parsed.beans) : 0,
           lastBeanDate: typeof parsed.lastBeanDate === 'string' ? parsed.lastBeanDate : '',
-          bestScore: typeof parsed.bestScore === 'number' && parsed.bestScore >= 0 ? Math.floor(parsed.bestScore) : 0
+          bestScore: typeof parsed.bestScore === 'number' && parsed.bestScore >= 0 ? Math.floor(parsed.bestScore) : 0,
+          testMode: typeof parsed.testMode === 'boolean' ? parsed.testMode : false
         };
       } catch (e) {
         return defaults;
@@ -79,7 +81,8 @@
         stars: state.stars,
         beans: state.beans,
         lastBeanDate: state.lastBeanDate,
-        bestScore: state.bestScore
+        bestScore: state.bestScore,
+        testMode: !!state.testMode
       });
       try {
         window.localStorage.setItem(STORAGE_KEY, payload);
@@ -211,6 +214,7 @@
     modalBeanCount: document.getElementById('modal-bean-count'),
     modalBeanToday: document.getElementById('modal-bean-today'),
     giveBeanBtn: document.getElementById('give-bean-btn'),
+    testModeBtn: document.getElementById('test-mode-btn'),
     refreshBtn: document.getElementById('refresh-btn'),
     mathView: document.getElementById('math-view'),
     tracingView: document.getElementById('tracing-view'),
@@ -271,6 +275,7 @@
       el.tabTracing.textContent = core.t('tabTracing');
       el.tabGame.textContent = core.t('tabGame');
       el.refreshBtn.textContent = core.t('refresh');
+      if (el.testModeBtn) el.testModeBtn.classList.toggle('hidden', !app.testMode);
       el.starCounter.textContent = '★ ' + app.stars + '/' + BEAN_COST;
       el.beanCounter.innerHTML =
         '<svg width="20" height="20" viewBox="0 0 24 24" style="margin-right:5px;display:block;" aria-hidden="true">' +

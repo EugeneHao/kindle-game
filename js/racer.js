@@ -76,10 +76,11 @@
     posPill.classList.toggle('leading', rank === 1 && state === 'RUNNING');
     fruitPill.innerHTML = '<svg class="fruit-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10C11 6 4 10 5 18c1 8 6 11 10 9 1-.5 2-.5 3 0 4 2 9-1 10-9 1-8-6-12-12-8Z" fill="#fff" stroke="#000" stroke-width="2.5"/><path d="M16 10c0-3 1-5 3-7" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M18 6c4-3 7-1 7 2-3 2-6 1-7-2Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>' + fruitsCollected;
 
+    var costLabel = app.testMode ? 'TEST' : (RACE_COST + '★');
     if (state === 'RUNNING') startBtn.textContent = 'PAUSE';
     else if (state === 'PAUSED') startBtn.textContent = 'RESUME';
-    else if (state === 'FINISHED') startBtn.textContent = 'RETRY (5★)';
-    else startBtn.textContent = 'START (5★)';
+    else if (state === 'FINISHED') startBtn.textContent = 'RETRY (' + costLabel + ')';
+    else startBtn.textContent = 'START (' + costLabel + ')';
     mapWrap.classList.toggle('hidden', state === 'FINISHED');
   }
 
@@ -597,15 +598,17 @@
         state = 'RUNNING';
         startLoop();
       } else {
-        if (app.stars < RACE_COST) {
-          state = 'NO_STARS';
-          updateHud();
-          drawScene();
-          return;
+        if (!app.testMode) {
+          if (app.stars < RACE_COST) {
+            state = 'NO_STARS';
+            updateHud();
+            drawScene();
+            return;
+          }
+          app.stars -= RACE_COST;
+          Storage.save(app);
+          core.renderChrome();
         }
-        app.stars -= RACE_COST;
-        Storage.save(app);
-        core.renderChrome();
         resetRace();
         state = 'RUNNING';
         startLoop();

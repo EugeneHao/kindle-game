@@ -106,10 +106,11 @@
     { word: 'NOSE', clue: '鼻子', icon: '👃' }
   ];
 
-  var racerTab = document.getElementById('game-racer-tab');
-  var kartTab = document.getElementById('game-kart-tab');
-  var wordsTab = document.getElementById('game-words-tab');
-  var chessTab = document.getElementById('game-chess-tab');
+  var gameHub = document.getElementById('game-hub');
+  var gameActiveBar = document.getElementById('game-active-bar');
+  var gameBackBtn = document.getElementById('game-back-btn');
+  var gameActiveTitle = document.getElementById('game-active-title');
+  var gameOverview = document.getElementById('game-overview');
   var racerPanel = document.getElementById('racer-game-panel');
   var kartPanel = document.getElementById('kart-game-panel');
   var racerHud = document.getElementById('game-racer-hud');
@@ -247,6 +248,25 @@
     nextCard();
   }
 
+  var GAME_TITLES = {
+    racer: 'Racer (5★)',
+    kart: 'Mario Kart (10★)',
+    words: 'Word Builder',
+    chess: 'Chess'
+  };
+
+  function showHub() {
+    core.GameModule.pause();
+    if (core.KartModule) core.KartModule.pause();
+    gameHub.classList.remove('hidden');
+    gameActiveBar.classList.add('hidden');
+    gameOverview.classList.add('hidden');
+    racerPanel.classList.add('hidden');
+    kartPanel.classList.add('hidden');
+    panel.classList.add('hidden');
+    chessPanel.classList.add('hidden');
+  }
+
   function setMode(mode) {
     var showKart = mode === 'kart';
     var showWords = mode === 'words';
@@ -254,10 +274,10 @@
     var showRacer = !showKart && !showWords && !showChess;
     if (!showRacer) core.GameModule.pause();
     if (!showKart && core.KartModule) core.KartModule.pause();
-    racerTab.classList.toggle('active', showRacer);
-    kartTab.classList.toggle('active', showKart);
-    wordsTab.classList.toggle('active', showWords);
-    chessTab.classList.toggle('active', showChess);
+    gameHub.classList.add('hidden');
+    gameActiveBar.classList.remove('hidden');
+    gameActiveTitle.textContent = GAME_TITLES[mode] || 'Game';
+    gameOverview.classList.toggle('hidden', !showRacer);
     racerPanel.classList.toggle('hidden', !showRacer);
     kartPanel.classList.toggle('hidden', !showKart);
     racerHud.classList.toggle('hidden', !showRacer);
@@ -315,11 +335,17 @@
       draw();
     });
     randomBtn.addEventListener('click', randomCard);
-    racerTab.addEventListener('click', function () { setMode('racer'); });
-    kartTab.addEventListener('click', function () { setMode('kart'); });
-    wordsTab.addEventListener('click', function () { setMode('words'); });
-    chessTab.addEventListener('click', function () { setMode('chess'); });
+    gameHub.addEventListener('click', function (event) {
+      var tile = event.target;
+      while (tile && tile !== gameHub && !(tile.getAttribute && tile.getAttribute('data-game'))) {
+        tile = tile.parentNode;
+      }
+      var picked = tile && tile.getAttribute && tile.getAttribute('data-game');
+      if (picked) setMode(picked);
+    });
+    gameBackBtn.addEventListener('click', showHub);
+    showHub();
   }
 
-  core.WordBuilderModule = { init: init };
+  core.WordBuilderModule = { init: init, showHub: showHub };
 })(window);

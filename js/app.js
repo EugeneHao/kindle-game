@@ -29,9 +29,22 @@
     app.mode = 'game';
     Storage.save(app);
     core.renderChrome();
+    if (core.WordBuilderModule && core.WordBuilderModule.showHub) {
+      core.WordBuilderModule.showHub();
+    }
   });
 
   el.refreshBtn.addEventListener('click', core.triggerEInkRefresh);
+
+  if (el.testModeBtn) {
+    el.testModeBtn.addEventListener('click', function () {
+      app.testMode = false;
+      Storage.save(app);
+      core.renderChrome();
+      core.GameModule.refresh();
+      if (core.KartModule) core.KartModule.refresh();
+    });
+  }
 
   var lastParentTap = 0;
   var holdTimer = null;
@@ -109,6 +122,10 @@
     } else if (key === 'lang') {
       app.lang = rawVal;
       core.MathModule.render();
+    } else if (key === 'testMode') {
+      app.testMode = rawVal === 'true';
+      core.GameModule.refresh();
+      if (core.KartModule) core.KartModule.refresh();
     }
 
     Storage.save(app);
